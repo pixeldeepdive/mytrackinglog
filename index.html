@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MY TRAINING LOG</title>
+
+  <!-- Google Fonts: Archivo Black (editorial headline), Inter (UI), Space Mono (labels & dates) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-top: #F7F4EC;
+      --bg-bottom: #EDEAE0;
+      --ink-dark: #121826;
+      --ink-charcoal: #151B28;
+      --rule-color: #1A202C;
+      --lifting: #2352EB;
+      --cycling: #E84E24;
+      --walking: #181F2E;
+      --unlogged: #D4D1C8;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--ink-dark);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-editorial {
+      font-family: 'Space Mono', monospace;
+    }
+
+    .font-headline {
+      font-family: 'Archivo Black', 'Inter', sans-serif;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+    }
+
+    /* Poster container with subtle paper elevation */
+    .poster-card {
+      background: linear-gradient(180deg, #F7F4EC 0%, #EFECE3 100%);
+      box-shadow:
+        0 20px 50px -20px rgba(18, 24, 38, 0.14),
+        0 1px 3px rgba(18, 24, 38, 0.06);
+      border: 1px solid rgba(26, 32, 44, 0.08);
+    }
+
+    /* Heatmap grid layout: 53 columns x 7 rows */
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(53, 13px);
+      grid-template-rows: repeat(7, 13px);
+      gap: 4px;
+    }
+
+    .month-row {
+      display: grid;
+      grid-template-columns: repeat(53, 13px);
+      gap: 4px;
+    }
+
+    .day-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      position: relative;
+      padding: 0;
+      border: none;
+    }
+
+    .day-dot:hover {
+      transform: scale(1.28);
+      z-index: 10;
+    }
+
+    .day-dot:focus-visible {
+      outline: 2px solid var(--lifting);
+      outline-offset: 2px;
+      z-index: 10;
+    }
+
+    .day-dot.is-today {
+      box-shadow: 0 0 0 2px #F7F4EC, 0 0 0 3.5px #2352EB;
+    }
+
+    .day-dot.has-note::after {
+      content: '';
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.9);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .day-dot.status-unlogged.has-note::after {
+      background: #151B28;
+    }
+
+    .status-unlogged { background-color: var(--unlogged); }
+    .status-lifting  { background-color: var(--lifting); }
+    .status-cycling  { background-color: var(--cycling); }
+    .status-walking  { background-color: var(--walking); }
+
+    /* Custom horizontal scrollbar for mobile heatmap wrapper */
+    .heatmap-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .heatmap-scroll::-webkit-scrollbar-track {
+      background: rgba(26, 32, 44, 0.06);
+      border-radius: 9999px;
+    }
+    .heatmap-scroll::-webkit-scrollbar-thumb {
+      background: rgba(26, 32, 44, 0.22);
+      border-radius: 9999px;
+    }
+
+    /* Floating dark tooltip */
+    #tooltip {
+      pointer-events: none;
+      transition: opacity 0.1s ease;
+    }
+
+    /* Active brush pill styling */
+    .brush-pill.active {
+      background-color: #151B28;
+      color: #F7F4EC;
+      border-color: #151B28;
+    }
+  </style>
+</head>
+<body class="py-6 px-3 sm:py-10 sm:px-6">
+
+  <main class="max-w-[1040px] mx-auto space-y-6">
+
+    <!-- ==================== POSTER CARD ==================== -->
+    <section id="poster-card" class="poster-card rounded-2xl px-6 py-7 sm:px-12 sm:py-11">
+
+      <!-- Top Header Row -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b-[1.5px] border-[#1A202C]">
+        <div class="flex items-center gap-3">
+          <!-- Three slanted parallelogram stripes (2 royal blue, 1 orange-red) -->
+          <svg width="40" height="22" viewBox="0 0 40 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0">
+            <polygon points="6,1 14,1 8,21 0,21" fill="#2352EB" />
+            <polygon points="18,1 26,1 20,21 12,21" fill="#2352EB" />
+            <polygon points="30,1 38,1 32,21 24,21" fill="#E84E24" />
+          </svg>
+          <span class="font-mono-editorial font-bold text-sm sm:text-base tracking-[0.12em] uppercase text-[#151B28]">
+            MY TRAINING LOG
+          </span>
+        </div>
+
+        <div id="date-range-label" class="font-mono-editorial font-bold text-xs sm:text-sm tracking-[0.08em] uppercase text-[#4A505C]">
+          DEC 28, 2026 &ndash; DEC 27, 2027
+        </div>
+      </header>
+
+      <!-- Hero Stat Block -->
+      <div class="pt-7 pb-7 sm:pt-9 sm:pb-9">
+        <h1 class="font-headline text-[42px] sm:text-[66px] md:text-[78px] tracking-tight text-[#121826]">
+          <span id="total-days-count" class="text-[#2352EB]">0</span>
+          <span> days out of 365.</span>
+        </h1>
+        <p class="mt-3 text-base sm:text-[22px] font-semibold text-[#151B28] tracking-[-0.01em]">
+          I logged a workout in <span id="active-weeks-count">0</span> of 52 full weeks.
+        </p>
+      </div>
+
+      <!-- 7x53 Dot Heatmap Grid -->
+      <div class="heatmap-scroll overflow-x-auto pb-3">
+        <div class="inline-block min-w-max">
+          <!-- Month Labels Row -->
+          <div class="flex items-end mb-2.5">
+            <div class="w-8 shrink-0"></div>
+            <div id="month-labels" class="month-row font-mono-editorial font-bold text-[11px] tracking-[0.06em] uppercase text-[#3A404D]">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Day Labels + Dots Grid -->
+          <div class="flex items-start">
+            <!-- Left Row Labels: M T W T F S S -->
+            <div class="w-8 shrink-0 grid grid-rows-7 gap-[4px] font-mono-editorial font-bold text-[11px] text-[#3A404D] leading-[13px] select-none">
+              <div class="h-[13px] flex items-center">M</div>
+              <div class="h-[13px] flex items-center">T</div>
+              <div class="h-[13px] flex items-center">W</div>
+              <div class="h-[13px] flex items-center">T</div>
+              <div class="h-[13px] flex items-center">F</div>
+              <div class="h-[13px] flex items-center">S</div>
+              <div class="h-[13px] flex items-center">S</div>
+            </div>
+
+            <!-- 53x7 Dots -->
+            <div id="heatmap-grid" class="heatmap-grid" role="grid" aria-label="365-day training heatmap">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Rule & Legend Row -->
+      <footer class="mt-6 pt-5 border-t-[1.5px] border-[#1A202C] flex flex-wrap items-center justify-between gap-y-3 gap-x-6 text-sm sm:text-base font-bold text-[#151B28]">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#2352EB] inline-block shrink-0"></span>
+          <span><span id="legend-lifting">0</span> lifting days</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#E84E24] inline-block shrink-0"></span>
+          <span><span id="legend-cycling">0</span> cycling days</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#181F2E] inline-block shrink-0"></span>
+          <span><span id="legend-walking">0</span> walking days</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#D4D1C8] inline-block shrink-0"></span>
+          <span><span id="legend-unlogged">365</span> unlogged</span>
+        </div>
+      </footer>
+
+    </section>
+
+    <!-- ==================== INTERACTIVE CONTROLS TOOLBAR ==================== -->
+    <section aria-label="Training Log Controls" class="bg-white/75 backdrop-blur-sm border border-[#1A202C]/10 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+
+      <!-- Row 1: Quick Log Today + Brush Mode -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+
+        <!-- Brush / Mode Selector -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-mono-editorial text-[11px] font-bold uppercase tracking-wider text-[#4A505C] mr-1">Brush:</span>
+          <button type="button" data-brush="cycle" class="brush-pill active px-3 py-1.5 rounded-full text-xs font-semibold border border-[#1A202C]/15 bg-white text-[#151B28] hover:border-[#1A202C]/40 transition">
+            Cycle on Click
+          </button>
+          <button type="button" data-brush="lifting" class="brush-pill px-3 py-1.5 rounded-full text-xs font-semibold border border-[#1A202C]/15 bg-white text-[#151B28] hover:border-[#2352EB] transition flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#2352EB]"></span> Lifting
+          </button>
+          <button type="button" data-brush="cycling" class="brush-pill px-3 py-1.5 rounded-full text-xs font-semibold border border-[#1A202C]/15 bg-white text-[#151B28] hover:border-[#E84E24] transition flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#E84E24]"></span> Cycling
+          </button>
+          <button type="button" data-brush="walking" class="brush-pill px-3 py-1.5 rounded-full text-xs font-semibold border border-[#1A202C]/15 bg-white text-[#151B28] hover:border-[#181F2E] transition flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#181F2E]"></span> Walking
+          </button>
+          <button type="button" data-brush="erase" class="brush-pill px-3 py-1.5 rounded-full text-xs font-semibold border border-[#1A202C]/15 bg-white text-[#151B28] hover:border-[#1A202C]/40 transition flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#D4D1C8]"></span> Erase
+          </button>
+        </div>
+
+        <!-- Quick Log Today Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-mono-editorial text-[11px] font-bold uppercase tracking-wider text-[#4A505C] mr-1">Log Today:</span>
+          <button type="button" id="quick-lifting" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#2352EB] text-white hover:bg-[#1b42c4] transition shadow-xs">
+            + Lifting
+          </button>
+          <button type="button" id="quick-cycling" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#E84E24] text-white hover:bg-[#cc411b] transition shadow-xs">
+            + Cycling
+          </button>
+          <button type="button" id="quick-walking" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#181F2E] text-white hover:bg-[#2a344a] transition shadow-xs">
+            + Walking
+          </button>
+        </div>
+
+      </div>
+
+      <hr class="border-[#1A202C]/10" />
+
+      <!-- Row 2: Year Selector + GitHub Pages Data & Export Tools -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+
+        <!-- Year / Start Date Picker -->
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="year-preset" class="font-mono-editorial text-[11px] font-bold uppercase tracking-wider text-[#4A505C]">Year:</label>
+          <select id="year-preset" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#1A202C]/15 text-[#151B28] focus:outline-none focus:ring-2 focus:ring-[#2352EB]">
+            <option value="2026-12-28">2027 (Dec 28, 2026 – Dec 27, 2027)</option>
+            <option value="2025-12-29">2026 (Dec 29, 2025 – Dec 28, 2026)</option>
+            <option value="custom">Custom Start Date…</option>
+          </select>
+          <input type="date" id="custom-start-date" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#1A202C]/15 text-[#151B28] focus:outline-none focus:ring-2 focus:ring-[#2352EB]" />
+        </div>
+
+        <!-- Data, Demo & Export Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-download-png" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#151B28] text-white hover:bg-[#273147] transition">
+            Download PNG
+          </button>
+          <button type="button" id="btn-export-json" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#1A202C]/15 text-[#151B28] hover:bg-[#F7F4EC] transition">
+            Export JSON
+          </button>
+          <button type="button" id="btn-import-json" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#1A202C]/15 text-[#151B28] hover:bg-[#F7F4EC] transition">
+            Import JSON
+          </button>
+          <input type="file" id="file-import-input" accept="application/json,.json" class="hidden" />
+          <button type="button" id="btn-sync-json" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#1A202C]/15 text-[#151B28] hover:bg-[#F7F4EC] transition" title="Reload data from ./workouts.json in your GitHub Pages repo">
+            Sync workouts.json
+          </button>
+          <button type="button" id="btn-load-demo" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#1A202C]/15 text-[#2352EB] hover:bg-[#2352EB]/5 transition">
+            Load Demo Year
+          </button>
+          <button type="button" id="btn-clear-year" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#1A202C]/15 text-[#E84E24] hover:bg-[#E84E24]/5 transition">
+            Clear Year
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Helper Hint -->
+      <p class="text-[11px] text-[#5A606E] flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <span><strong>Tip:</strong> Click any dot to log. <strong>Right-click</strong> (or <strong>Shift + Click</strong>) a dot to add a workout note.</span>
+        <span class="font-mono-editorial text-[10px] uppercase tracking-wider">Auto-saved locally &bull; GitHub Pages ready</span>
+      </p>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== FLOATING TOOLTIP ==================== -->
+  <div id="tooltip" class="fixed z-50 hidden px-3 py-2 rounded-lg bg-[#121826] text-[#F7F4EC] text-xs shadow-lg max-w-[230px]">
+    <div id="tooltip-date" class="font-mono-editorial font-bold text-[11px] text-[#A8B0C2]"></div>
+    <div id="tooltip-activity" class="font-semibold mt-0.5 flex items-center gap-1.5"></div>
+    <div id="tooltip-note" class="mt-1 text-[11px] text-[#D4D8E3] italic hidden"></div>
+  </div>
+
+  <!-- ==================== NOTE / EDIT MODAL ==================== -->
+  <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[2px] p-4">
+    <div class="bg-[#F7F4EC] border border-[#1A202C]/15 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="font-mono-editorial text-[10px] uppercase tracking-widest text-[#4A505C]">Edit Workout</p>
+          <h2 id="modal-date-title" class="text-base font-bold text-[#121826]">Tue, Dec 29, 2026</h2>
+        </div>
+        <button type="button" id="modal-close-x" class="p-1.5 rounded-lg text-[#4A505C] hover:bg-black/5 transition" aria-label="Close modal">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-semibold text-[#151B28]">Activity</label>
+        <div class="grid grid-cols-2 gap-2" id="modal-activity-options">
+          <button type="button" data-modal-act="lifting" class="modal-act-btn px-3 py-2 rounded-xl text-xs font-semibold border border-[#1A202C]/15 bg-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#2352EB]"></span> Lifting
+          </button>
+          <button type="button" data-modal-act="cycling" class="modal-act-btn px-3 py-2 rounded-xl text-xs font-semibold border border-[#1A202C]/15 bg-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#E84E24]"></span> Cycling
+          </button>
+          <button type="button" data-modal-act="walking" class="modal-act-btn px-3 py-2 rounded-xl text-xs font-semibold border border-[#1A202C]/15 bg-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#181F2E]"></span> Walking
+          </button>
+          <button type="button" data-modal-act="unlogged" class="modal-act-btn px-3 py-2 rounded-xl text-xs font-semibold border border-[#1A202C]/15 bg-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#D4D1C8]"></span> Unlogged
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="modal-note-input" class="block text-xs font-semibold text-[#151B28]">Workout Note (optional)</label>
+        <input type="text" id="modal-note-input" maxlength="100" placeholder="e.g., Upper body 45m, 25km river ride" class="w-full px-3 py-2 rounded-xl text-xs bg-white border border-[#1A202C]/15 text-[#151B28] focus:outline-none focus:ring-2 focus:ring-[#2352EB]" />
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="modal-cancel" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#4A505C] hover:bg-black/5 transition">
+          Cancel
+        </button>
+        <button type="button" id="modal-save" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#151B28] text-white hover:bg-[#273147] transition">
+          Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM CLEAR MODAL ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[2px] p-4">
+    <div class="bg-[#F7F4EC] border border-[#1A202C]/15 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <h2 class="text-base font-bold text-[#121826]">Clear this year's logs?</h2>
+      <p class="text-xs text-[#4A505C] leading-relaxed">
+        This will remove all logged workouts and notes within the currently selected 365-day range. Consider exporting your JSON first if you want a backup.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="confirm-cancel" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#4A505C] hover:bg-black/5 transition">
+          Cancel
+        </button>
+        <button type="button" id="confirm-clear" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#E84E24] text-white hover:bg-[#cc411b] transition">
+          Clear Year
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-[#121826] text-[#F7F4EC] text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         CONSTANTS & STATE
+         ========================================================= */
+      const STORAGE_KEY = 'my_training_log_v1';
+      const DEFAULT_START = '2026-12-28'; // Monday for 2027 (Dec 28, 2026 – Dec 27, 2027)
+      const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const ACTIVITY_CYCLE = ['unlogged', 'lifting', 'cycling', 'walking'];
+
+      const ACTIVITY_META = {
+        lifting:  { label: 'Lifting',  color: '#2352EB' },
+        cycling:  { label: 'Cycling',  color: '#E84E24' },
+        walking:  { label: 'Walking',  color: '#181F2E' },
+        unlogged: { label: 'Unlogged', color: '#D4D1C8' }
+      };
+
+      let state = {
+        startDate: DEFAULT_START,
+        logs: {} // { "YYYY-MM-DD": { type: "lifting"|"cycling"|"walking", note?: string } }
+      };
+
+      let activeBrush = 'cycle';
+      let modalTargetDate = null;
+      let modalSelectedActivity = 'unlogged';
+      let toastTimer = null;
+
+      /* =========================================================
+         DOM REFERENCES
+         ========================================================= */
+      const els = {
+        dateRangeLabel: document.getElementById('date-range-label'),
+        totalDaysCount: document.getElementById('total-days-count'),
+        activeWeeksCount: document.getElementById('active-weeks-count'),
+        monthLabels: document.getElementById('month-labels'),
+        heatmapGrid: document.getElementById('heatmap-grid'),
+        legendLifting: document.getElementById('legend-lifting'),
+        legendCycling: document.getElementById('legend-cycling'),
+        legendWalking: document.getElementById('legend-walking'),
+        legendUnlogged: document.getElementById('legend-unlogged'),
+        yearPreset: document.getElementById('year-preset'),
+        customStartDate: document.getElementById('custom-start-date'),
+        tooltip: document.getElementById('tooltip'),
+        tooltipDate: document.getElementById('tooltip-date'),
+        tooltipActivity: document.getElementById('tooltip-activity'),
+        tooltipNote: document.getElementById('tooltip-note'),
+        noteModal: document.getElementById('note-modal'),
+        modalDateTitle: document.getElementById('modal-date-title'),
+        modalNoteInput: document.getElementById('modal-note-input'),
+        confirmModal: document.getElementById('confirm-modal'),
+        toast: document.getElementById('toast'),
+        fileImportInput: document.getElementById('file-import-input')
+      };
+
+      /* =========================================================
+         DATE HELPERS (UTC-safe YYYY-MM-DD math)
+         ========================================================= */
+      function parseISO(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        return new Date(Date.UTC(y, m - 1, d));
+      }
+
+      function toISO(date) {
+        const y = date.getUTCFullYear();
+        const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(date.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDays(date, days) {
+        const copy = new Date(date.getTime());
+        copy.setUTCDate(copy.getUTCDate() + days);
+        return copy;
+      }
+
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatHeaderDate(date) {
+        const m = MONTHS_SHORT[date.getUTCMonth()];
+        const d = date.getUTCDate();
+        const y = date.getUTCFullYear();
+        return `${m} ${d}, ${y}`;
+      }
+
+      function formatTooltipDate(date) {
+        const dayName = DAYS_SHORT[date.getUTCDay()];
+        const m = MONTHS_SHORT[date.getUTCMonth()];
+        const monthCap = m.charAt(0) + m.slice(1).toLowerCase();
+        return `${dayName}, ${monthCap} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
+      }
+
+      // Monday = 0 ... Sunday = 6
+      function getMondayIndex(date) {
+        return (date.getUTCDay() + 6) % 7;
+      }
+
+      /* =========================================================
+         TOAST HELPER
+         ========================================================= */
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.add('hidden');
+        }, 2600);
+      }
+
+      /* =========================================================
+         PERSISTENCE (localStorage + ./workouts.json)
+         ========================================================= */
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Failed to save to localStorage:', err);
+        }
+      }
+
+      function loadFromLocalStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (typeof parsed.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.startDate)) {
+              state.startDate = parsed.startDate;
+            }
+            if (parsed.logs && typeof parsed.logs === 'object') {
+              state.logs = parsed.logs;
+            }
+            return true;
+          }
+        } catch (err) {
+          console.error('Failed to read localStorage:', err);
+        }
+        return false;
+      }
+
+      async function fetchWorkoutsJson(silent = true) {
+        try {
+          const res = await fetch('./workouts.json', { cache: 'no-store' });
+          if (!res.ok) {
+            if (!silent) showToast('No workouts.json found in this folder.');
+            return false;
+          }
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            if (typeof data.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.startDate)) {
+              state.startDate = data.startDate;
+            }
+            if (data.logs && typeof data.logs === 'object') {
+              state.logs = data.logs;
+            }
+            saveState();
+            syncYearControls();
+            render();
+            if (!silent) showToast('Synced from workouts.json');
+            return true;
+          }
+        } catch (err) {
+          if (!silent) showToast('Could not load workouts.json');
+        }
+        return false;
+      }
+
+      /* =========================================================
+         CORE RENDERING
+         ========================================================= */
+      function getWindowDays() {
+        const start = parseISO(state.startDate);
+        const startOffset = getMondayIndex(start); // 0 if Monday
+        const days = [];
+        for (let i = 0; i < 365; i++) {
+          const d = addDays(start, i);
+          const iso = toISO(d);
+          const gridIndex = startOffset + i;
+          const col = Math.floor(gridIndex / 7); // 0..52
+          const row = gridIndex % 7;             // 0..6 (Mon..Sun)
+          days.push({ index: i, date: d, iso, col, row });
+        }
+        return { start, end: addDays(start, 364), days };
+      }
+
+      function computeStats(days) {
+        let lifting = 0;
+        let cycling = 0;
+        let walking = 0;
+        const activeWeekSet = new Set();
+
+        for (const item of days) {
+          const entry = state.logs[item.iso];
+          if (!entry || !entry.type || entry.type === 'unlogged') continue;
+          if (entry.type === 'lifting') lifting++;
+          else if (entry.type === 'cycling') cycling++;
+          else if (entry.type === 'walking') walking++;
+
+          const weekIdx = Math.floor(item.index / 7);
+          if (weekIdx < 52) activeWeekSet.add(weekIdx);
+        }
+
+        const totalActive = lifting + cycling + walking;
+        const unlogged = 365 - totalActive;
+        return {
+          lifting,
+          cycling,
+          walking,
+          totalActive,
+          unlogged,
+          activeWeeks: activeWeekSet.size
+        };
+      }
+
+      function render() {
+        const { start, end, days } = getWindowDays();
+        const stats = computeStats(days);
+        const todayISO = getTodayISO();
+
+        // Header & Stats
+        els.dateRangeLabel.textContent = `${formatHeaderDate(start)} – ${formatHeaderDate(end)}`;
+        els.totalDaysCount.textContent = stats.totalActive;
+        els.activeWeeksCount.textContent = stats.activeWeeks;
+        els.legendLifting.textContent = stats.lifting;
+        els.legendCycling.textContent = stats.cycling;
+        els.legendWalking.textContent = stats.walking;
+        els.legendUnlogged.textContent = stats.unlogged;
+
+        // Month labels aligned to the exact week column where each month begins
+        els.monthLabels.innerHTML = '';
+        const monthColMap = new Map();
+        for (const item of days) {
+          const dNum = item.date.getUTCDate();
+          const mIdx = item.date.getUTCMonth();
+          // Place month label on the column containing the 1st of that month
+          // (or column 0 if the start date is near the start of a month)
+          if (dNum === 1 && !monthColMap.has(item.col)) {
+            monthColMap.set(item.col, MONTHS_SHORT[mIdx]);
+          }
+        }
+        // Ensure the first column has a month label if no 1st fell in col 0 or 1
+        if (!monthColMap.has(0) && !monthColMap.has(1)) {
+          monthColMap.set(0, MONTHS_SHORT[days[0].date.getUTCMonth()]);
+        }
+
+        // Prevent overlapping labels if two months somehow land adjacent
+        let lastLabelCol = -3;
+        for (let c = 0; c < 53; c++) {
+          const span = document.createElement('span');
+          span.className = 'whitespace-nowrap overflow-visible';
+          if (monthColMap.has(c) && c - lastLabelCol >= 3) {
+            span.textContent = monthColMap.get(c);
+            lastLabelCol = c;
+          }
+          els.monthLabels.appendChild(span);
+        }
+
+        // Heatmap Dots Grid
+        const frag = document.createDocumentFragment();
+        for (const item of days) {
+          const entry = state.logs[item.iso];
+          const type = (entry && entry.type) ? entry.type : 'unlogged';
+          const note = (entry && entry.note) ? entry.note : '';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `day-dot status-${type}`;
+          if (item.iso === todayISO) btn.classList.add('is-today');
+          if (note) btn.classList.add('has-note');
+
+          // Place explicitly by CSS Grid column/row (1-indexed)
+          btn.style.gridColumn = item.col + 1;
+          btn.style.gridRow = item.row + 1;
+          btn.dataset.iso = item.iso;
+          btn.setAttribute('aria-label', `${formatTooltipDate(item.date)}: ${ACTIVITY_META[type].label}`);
+
+          frag.appendChild(btn);
+        }
+        els.heatmapGrid.innerHTML = '';
+        els.heatmapGrid.appendChild(frag);
+      }
+
+      /* =========================================================
+         INTERACTION HANDLERS
+         ========================================================= */
+      function setDayActivity(iso, type, noteOverride) {
+        const existing = state.logs[iso] || {};
+        const finalNote = noteOverride !== undefined ? noteOverride.trim() : (existing.note || '');
+
+        if (type === 'unlogged' && !finalNote) {
+          delete state.logs[iso];
+        } else if (type === 'unlogged') {
+          state.logs[iso] = { type: 'unlogged', note: finalNote };
+        } else {
+          state.logs[iso] = finalNote ? { type, note: finalNote } : { type };
+        }
+        saveState();
+        render();
+      }
+
+      function handleDotClick(iso, shiftKey) {
+        if (shiftKey) {
+          openNoteModal(iso);
+          return;
+        }
+        const current = (state.logs[iso] && state.logs[iso].type) || 'unlogged';
+        let next = current;
+
+        if (activeBrush === 'cycle') {
+          const idx = ACTIVITY_CYCLE.indexOf(current);
+          next = ACTIVITY_CYCLE[(idx + 1) % ACTIVITY_CYCLE.length];
+        } else if (activeBrush === 'erase') {
+          next = 'unlogged';
+        } else {
+          next = activeBrush;
+        }
+
+        setDayActivity(iso, next);
+      }
+
+      // Event delegation on heatmap grid
+      els.heatmapGrid.addEventListener('click', (e) => {
+        const dot = e.target.closest('.day-dot');
+        if (!dot) return;
+        handleDotClick(dot.dataset.iso, e.shiftKey);
+      });
+
+      els.heatmapGrid.addEventListener('contextmenu', (e) => {
+        const dot = e.target.closest('.day-dot');
+        if (!dot) return;
+        e.preventDefault();
+        openNoteModal(dot.dataset.iso);
+      });
+
+      // Tooltip hover
+      els.heatmapGrid.addEventListener('mouseover', (e) => {
+        const dot = e.target.closest('.day-dot');
+        if (!dot) return;
+        showTooltip(dot);
+      });
+
+      els.heatmapGrid.addEventListener('mouseout', (e) => {
+        const dot = e.target.closest('.day-dot');
+        if (!dot) return;
+        els.tooltip.classList.add('hidden');
+      });
+
+      function showTooltip(dot) {
+        const iso = dot.dataset.iso;
+        const entry = state.logs[iso];
+        const type = (entry && entry.type) ? entry.type : 'unlogged';
+        const note = (entry && entry.note) ? entry.note : '';
+        const meta = ACTIVITY_META[type];
+
+        els.tooltipDate.textContent = formatTooltipDate(parseISO(iso));
+        els.tooltipActivity.innerHTML = `<span style="background:${meta.color}" class="w-2.5 h-2.5 rounded-full inline-block"></span><span>${meta.label}</span>`;
+
+        if (note) {
+          els.tooltipNote.textContent = `“${note}”`;
+          els.tooltipNote.classList.remove('hidden');
+        } else {
+          els.tooltipNote.classList.add('hidden');
+        }
+
+        els.tooltip.classList.remove('hidden');
+        const rect = dot.getBoundingClientRect();
+        const tipRect = els.tooltip.getBoundingClientRect();
+
+        let left = rect.left + rect.width / 2 - tipRect.width / 2;
+        left = Math.max(10, Math.min(window.innerWidth - tipRect.width - 10, left));
+        let top = rect.top - tipRect.height - 10;
+        if (top < 10) top = rect.bottom + 10;
+
+        els.tooltip.style.left = `${left}px`;
+        els.tooltip.style.top = `${top}px`;
+      }
+
+      /* =========================================================
+         BRUSH & QUICK LOG CONTROLS
+         ========================================================= */
+      document.querySelectorAll('.brush-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeBrush = btn.dataset.brush;
+          document.querySelectorAll('.brush-pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      function quickLogToday(type) {
+        const today = getTodayISO();
+        setDayActivity(today, type);
+        showToast(`Logged ${ACTIVITY_META[type].label} for today (${today})`);
+      }
+
+      document.getElementById('quick-lifting').addEventListener('click', () => quickLogToday('lifting'));
+      document.getElementById('quick-cycling').addEventListener('click', () => quickLogToday('cycling'));
+      document.getElementById('quick-walking').addEventListener('click', () => quickLogToday('walking'));
+
+      /* =========================================================
+         YEAR / START DATE CONTROLS
+         ========================================================= */
+      function syncYearControls() {
+        if (state.startDate === '2026-12-28' || state.startDate === '2025-12-29') {
+          els.yearPreset.value = state.startDate;
+          els.customStartDate.classList.add('hidden');
+        } else {
+          els.yearPreset.value = 'custom';
+          els.customStartDate.value = state.startDate;
+          els.customStartDate.classList.remove('hidden');
+        }
+      }
+
+      els.yearPreset.addEventListener('change', () => {
+        if (els.yearPreset.value === 'custom') {
+          els.customStartDate.value = state.startDate;
+          els.customStartDate.classList.remove('hidden');
+          els.customStartDate.focus();
+        } else {
+          els.customStartDate.classList.add('hidden');
+          state.startDate = els.yearPreset.value;
+          saveState();
+          render();
+        }
+      });
+
+      els.customStartDate.addEventListener('change', () => {
+        if (els.customStartDate.value) {
+          state.startDate = els.customStartDate.value;
+          saveState();
+          render();
+        }
+      });
+
+      /* =========================================================
+         NOTE MODAL
+         ========================================================= */
+      function updateModalActivityUI() {
+        document.querySelectorAll('.modal-act-btn').forEach((btn) => {
+          const isSel = btn.dataset.modalAct === modalSelectedActivity;
+          btn.classList.toggle('ring-2', isSel);
+          btn.classList.toggle('ring-[#2352EB]', isSel);
+          btn.classList.toggle('border-[#2352EB]', isSel);
+        });
+      }
+
+      function openNoteModal(iso) {
+        modalTargetDate = iso;
+        const entry = state.logs[iso] || {};
+        modalSelectedActivity = entry.type || 'unlogged';
+        els.modalDateTitle.textContent = formatTooltipDate(parseISO(iso));
+        els.modalNoteInput.value = entry.note || '';
+        updateModalActivityUI();
+        els.noteModal.classList.remove('hidden');
+        els.noteModal.classList.add('flex');
+        els.modalNoteInput.focus();
+      }
+
+      function closeNoteModal() {
+        els.noteModal.classList.add('hidden');
+        els.noteModal.classList.remove('flex');
+        modalTargetDate = null;
+      }
+
+      document.querySelectorAll('.modal-act-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          modalSelectedActivity = btn.dataset.modalAct;
+          updateModalActivityUI();
+        });
+      });
+
+      document.getElementById('modal-save').addEventListener('click', () => {
+        if (!modalTargetDate) return;
+        setDayActivity(modalTargetDate, modalSelectedActivity, els.modalNoteInput.value);
+        closeNoteModal();
+        showToast('Workout saved');
+      });
+
+      document.getElementById('modal-cancel').addEventListener('click', closeNoteModal);
+      document.getElementById('modal-close-x').addEventListener('click', closeNoteModal);
+      els.noteModal.addEventListener('click', (e) => {
+        if (e.target === els.noteModal) closeNoteModal();
+      });
+
+      /* =========================================================
+         IMPORT / EXPORT / DEMO / CLEAR
+         ========================================================= */
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'workouts.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded workouts.json');
+      });
+
+      document.getElementById('btn-import-json').addEventListener('click', () => {
+        els.fileImportInput.value = '';
+        els.fileImportInput.click();
+      });
+
+      els.fileImportInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || typeof parsed !== 'object' || typeof parsed.logs !== 'object') {
+              throw new Error('Invalid JSON structure');
+            }
+            if (typeof parsed.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.startDate)) {
+              state.startDate = parsed.startDate;
+            }
+            state.logs = parsed.logs;
+            saveState();
+            syncYearControls();
+            render();
+            showToast('Imported workouts.json');
+          } catch (err) {
+            showToast('Invalid JSON file');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-sync-json').addEventListener('click', () => {
+        fetchWorkoutsJson(false);
+      });
+
+      // Load realistic ~180-day demo year
+      document.getElementById('btn-load-demo').addEventListener('click', () => {
+        const { days } = getWindowDays();
+        const liftingNotes = ['Upper Body', 'Lower Body', 'Push Day', 'Pull Day', 'Full Body 50m'];
+        const cyclingNotes = ['25km River Ride', '40km Endurance', 'Hill Intervals', 'Evening Spin 18km'];
+        const walkingNotes = ['10k Steps', 'Morning Park Walk', 'Recovery Walk 5km'];
+
+        // Clear current window first
+        for (const item of days) {
+          delete state.logs[item.iso];
+        }
+
+        // Deterministic pseudo-random generator for clean, realistic distribution
+        let seed = 42;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        };
+
+        for (const item of days) {
+          const r = rand();
+          const isWeekend = item.row >= 5;
+          if (!isWeekend) {
+            if (r < 0.44) {
+              state.logs[item.iso] = { type: 'lifting', note: liftingNotes[item.index % liftingNotes.length] };
+            } else if (r < 0.56) {
+              state.logs[item.iso] = { type: 'cycling', note: cyclingNotes[item.index % cyclingNotes.length] };
+            } else if (r < 0.62) {
+              state.logs[item.iso] = { type: 'walking', note: walkingNotes[item.index % walkingNotes.length] };
+            }
+          } else {
+            if (r < 0.16) {
+              state.logs[item.iso] = { type: 'cycling', note: cyclingNotes[item.index % cyclingNotes.length] };
+            } else if (r < 0.28) {
+              state.logs[item.iso] = { type: 'walking', note: walkingNotes[item.index % walkingNotes.length] };
+            }
+          }
+        }
+
+        saveState();
+        render();
+        showToast('Loaded demo training year');
+      });
+
+      // Clear Year with custom confirmation modal
+      document.getElementById('btn-clear-year').addEventListener('click', () => {
+        els.confirmModal.classList.remove('hidden');
+        els.confirmModal.classList.add('flex');
+      });
+
+      document.getElementById('confirm-cancel').addEventListener('click', () => {
+        els.confirmModal.classList.add('hidden');
+        els.confirmModal.classList.remove('flex');
+      });
+
+      document.getElementById('confirm-clear').addEventListener('click', () => {
+        const { days } = getWindowDays();
+        for (const item of days) {
+          delete state.logs[item.iso];
+        }
+        saveState();
+        render();
+        els.confirmModal.classList.add('hidden');
+        els.confirmModal.classList.remove('flex');
+        showToast('Cleared current year');
+      });
+
+      /* =========================================================
+         HIGH-DPI CANVAS PNG EXPORT (2x Retina)
+         ========================================================= */
+      document.getElementById('btn-download-png').addEventListener('click', () => {
+        try {
+          const { start, end, days } = getWindowDays();
+          const stats = computeStats(days);
+
+          const W = 1040;
+          const H = 640;
+          const scale = 2;
+          const canvas = document.createElement('canvas');
+          canvas.width = W * scale;
+          canvas.height = H * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+
+          // Background gradient
+          const grad = ctx.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, '#F7F4EC');
+          grad.addColorStop(1, '#EDEAE0');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          const padX = 52;
+
+          // 3 slanted stripes logo
+          const drawStripe = (x, color) => {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(x + 6, 40);
+            ctx.lineTo(x + 15, 40);
+            ctx.lineTo(x + 9, 62);
+            ctx.lineTo(x, 62);
+            ctx.closePath();
+            ctx.fill();
+          };
+          drawStripe(padX, '#2352EB');
+          drawStripe(padX + 13, '#2352EB');
+          drawStripe(padX + 26, '#E84E24');
+
+          // Header title & date range
+          ctx.fillStyle = '#151B28';
+          ctx.font = '700 16px "Space Mono", monospace';
+          ctx.fillText('MY TRAINING LOG', padX + 52, 57);
+
+          const rangeText = `${formatHeaderDate(start)} – ${formatHeaderDate(end)}`;
+          ctx.fillStyle = '#4A505C';
+          ctx.font = '700 14px "Space Mono", monospace';
+          const rangeW = ctx.measureText(rangeText).width;
+          ctx.fillText(rangeText, W - padX - rangeW, 56);
+
+          // Top horizontal rule
+          ctx.strokeStyle = '#1A202C';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padX, 82);
+          ctx.lineTo(W - padX, 82);
+          ctx.stroke();
+
+          // Hero Stat Headline
+          ctx.font = '900 76px "Archivo Black", "Inter", sans-serif';
+          const numText = String(stats.totalActive);
+          ctx.fillStyle = '#2352EB';
+          ctx.fillText(numText, padX, 174);
+          const numW = ctx.measureText(numText).width;
+
+          ctx.fillStyle = '#121826';
+          ctx.fillText(' days out of 365.', padX + numW, 174);
+
+          // Subtitle
+          ctx.fillStyle = '#151B28';
+          ctx.font = '600 22px "Inter", sans-serif';
+          ctx.fillText(`I logged a workout in ${stats.activeWeeks} of 52 full weeks.`, padX, 214);
+
+          // Heatmap geometry
+          const gridLeft = padX + 36;
+          const gridTop = 288;
+          const dotSize = 13;
+          const gap = 4;
+          const step = dotSize + gap;
+
+          // Month labels
+          ctx.fillStyle = '#3A404D';
+          ctx.font = '700 11px "Space Mono", monospace';
+          const monthColMap = new Map();
+          for (const item of days) {
+            if (item.date.getUTCDate() === 1 && !monthColMap.has(item.col)) {
+              monthColMap.set(item.col, MONTHS_SHORT[item.date.getUTCMonth()]);
+            }
+          }
+          if (!monthColMap.has(0) && !monthColMap.has(1)) {
+            monthColMap.set(0, MONTHS_SHORT[days[0].date.getUTCMonth()]);
+          }
+          let lastCol = -3;
+          for (let c = 0; c < 53; c++) {
+            if (monthColMap.has(c) && c - lastCol >= 3) {
+              ctx.fillText(monthColMap.get(c), gridLeft + c * step, gridTop - 16);
+              lastCol = c;
+            }
+          }
+
+          // Day labels
+          const dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+          for (let r = 0; r < 7; r++) {
+            ctx.fillText(dayLetters[r], padX + 4, gridTop + r * step + 10);
+          }
+
+          // Dots
+          for (const item of days) {
+            const entry = state.logs[item.iso];
+            const type = (entry && entry.type) ? entry.type : 'unlogged';
+            ctx.fillStyle = ACTIVITY_META[type].color;
+            const cx = gridLeft + item.col * step + dotSize / 2;
+            const cy = gridTop + item.row * step + dotSize / 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, dotSize / 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Bottom horizontal rule
+          const bottomRuleY = 532;
+          ctx.strokeStyle = '#1A202C';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padX, bottomRuleY);
+          ctx.lineTo(W - padX, bottomRuleY);
+          ctx.stroke();
+
+          // Legend Row
+          const legendItems = [
+            { color: '#2352EB', text: `${stats.lifting} lifting days` },
+            { color: '#E84E24', text: `${stats.cycling} cycling days` },
+            { color: '#181F2E', text: `${stats.walking} walking days` },
+            { color: '#D4D1C8', text: `${stats.unlogged} unlogged` }
+          ];
+          const legendY = 574;
+          const colWidth = (W - padX * 2) / 4;
+          ctx.font = '700 17px "Inter", sans-serif';
+
+          legendItems.forEach((li, idx) => {
+            const x = padX + idx * colWidth;
+            ctx.fillStyle = li.color;
+            ctx.beginPath();
+            ctx.arc(x + 7, legendY - 5, 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#151B28';
+            ctx.fillText(li.text, x + 22, legendY);
+          });
+
+          // Trigger download
+          const link = document.createElement('a');
+          link.download = 'my-training-log.png';
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          showToast('Downloaded my-training-log.png');
+        } catch (err) {
+          console.error(err);
+          showToast('Could not generate PNG');
+        }
+      });
+
+      /* =========================================================
+         INITIALIZATION
+         ========================================================= */
+      async function init() {
+        const hasLocal = loadFromLocalStorage();
+        syncYearControls();
+        render();
+
+        // If no local edits exist yet, silently check ./workouts.json (for public GitHub Pages visitors)
+        if (!hasLocal) {
+          await fetchWorkoutsJson(true);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
