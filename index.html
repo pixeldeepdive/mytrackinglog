@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MY TRAINING, SLEEP &amp; FOOD LOG</title>
+  <title>MY TRAINING, SLEEP, FOOD &amp; ALCOHOL LOG</title>
 
   <!-- Editorial Typography: Inter & JetBrains Mono with crisp system fallbacks -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,32 +17,33 @@
     :root {
       --page-bg: #F6F2EA;
       --card-bg: #FAF7F0;
-      --card-border: #E2DDD2;
+      --card-border: #E5DFD3;
       --ink-primary: #141A24;
-      --ink-muted: #5C6370;
+      --ink-muted: #686E78;
       --unlogged: #D2CCC0;
 
       /* Card 1: Training */
       --train-lifting: #1F54E7;
       --train-walking: #DC2626;
 
-      /* Cards 2 & 3: 5-Tier Score Scale */
-      --tier-50: #C0392B;
-      --tier-60: #E67E22;
-      --tier-70: #D4AC0D;
-      --tier-80: #2E86C1;
-      --tier-90: #1E8449;
+      /* Card 4: Alcohol */
+      --alc-dry: #0E8A7E;
+      --alc-drank: #C85214;
 
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
       --dot-size: 13px;
       --dot-gap: 4px;
-      --col-pitch: 17px; /* 13px dot + 4px gap */
+      --col-pitch: 17px; /* 13px + 4px */
     }
 
     *, *::before, *::after {
       box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     html, body {
@@ -57,34 +58,15 @@
     }
 
     body {
-      padding: 20px 14px 72px;
+      padding: 18px 14px 72px;
     }
 
     button, input {
       font-family: inherit;
     }
 
-    /* Runtime error banner (hidden unless a runtime error occurs) */
-    .error-banner {
-      display: none;
-      max-width: 1060px;
-      margin: 0 auto 14px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: #FEF2F2;
-      border: 1px solid #FCA5A5;
-      color: #991B1B;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .error-banner.visible {
-      display: block;
-    }
-
     /* ======================================================================
-       APP SHELL & STICKY CONTROL BAR
+       APP SHELL & SHARED HEADER TOOLBAR
        ====================================================================== */
     .app-shell {
       max-width: 1060px;
@@ -94,45 +76,73 @@
       gap: 24px;
     }
 
-    .control-bar {
+    .toolbar {
       position: sticky;
       top: 10px;
-      z-index: 50;
+      z-index: 60;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 10px 16px;
+      border-radius: 10px;
+      padding: 10px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 8px 24px -14px rgba(20, 26, 36, 0.16);
+      gap: 10px 14px;
+      box-shadow: 0 10px 26px -18px rgba(20, 26, 36, 0.2);
     }
 
-    .control-group {
+    .toolbar-group {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+    }
+
+    .jump-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .jump-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .jump-pill:hover {
+      background: #EFEADF;
+      border-color: #C8C0B0;
     }
 
     .control-label {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
       color: var(--ink-muted);
     }
 
     .date-input {
       background: #FFFFFF;
-      border: 1px solid #CFC9BC;
-      border-radius: 6px;
-      padding: 6px 10px;
+      border: 1px solid #CFC8B8;
+      border-radius: 7px;
+      padding: 6px 9px;
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--ink-primary);
       cursor: pointer;
@@ -143,17 +153,35 @@
       outline-offset: 1px;
     }
 
+    .status-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(20, 26, 36, 0.04);
+      border: 1px solid var(--card-border);
+      white-space: nowrap;
+    }
+
+    .status-badge.warn {
+      color: #9A3412;
+      background: #FFEDD5;
+      border-color: #FDBA74;
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 7px 12px;
-      border-radius: 6px;
-      border: 1px solid #CFC9BC;
+      padding: 7px 11px;
+      border-radius: 7px;
+      border: 1px solid #CFC8B8;
       background: #FFFFFF;
       color: var(--ink-primary);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
@@ -161,7 +189,7 @@
 
     .btn:hover {
       background: #EFEADF;
-      border-color: #B6AFA0;
+      border-color: #B9B09E;
     }
 
     .btn:active {
@@ -175,8 +203,8 @@
     }
 
     .btn-primary:hover {
-      background: #232C3D;
-      border-color: #232C3D;
+      background: #242E40;
+      border-color: #242E40;
     }
 
     .btn-danger {
@@ -200,8 +228,9 @@
     .poster-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 32px 36px;
+      border-radius: 10px;
+      padding: 30px 34px;
+      scroll-margin-top: 84px;
       box-shadow:
         0 14px 32px -22px rgba(20, 26, 36, 0.18),
         0 2px 6px rgba(20, 26, 36, 0.04);
@@ -259,7 +288,7 @@
 
     /* Hero Row */
     .hero-row {
-      padding: 24px 0 22px;
+      padding: 22px 0 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -269,43 +298,46 @@
 
     .hero-left {
       min-width: 0;
-      flex: 1 1 320px;
+      flex: 1 1 300px;
     }
 
     .hero-headline {
       margin: 0;
-      font-size: clamp(32px, 5vw, 56px);
+      font-size: clamp(32px, 5vw, 54px);
       font-weight: 900;
       letter-spacing: -0.04em;
       line-height: 1.04;
       color: var(--ink-primary);
     }
 
-    .hero-headline .blue {
-      color: var(--train-lifting);
-    }
-
     .hero-subtitle {
       margin: 8px 0 0;
-      font-size: clamp(14.5px, 1.8vw, 17.5px);
+      font-size: clamp(14px, 1.7vw, 17px);
       font-weight: 600;
       letter-spacing: -0.015em;
       color: var(--ink-muted);
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
     }
 
     .hero-kpis {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      align-items: stretch;
+      justify-content: flex-end;
     }
 
     .kpi-box {
       background: #FFFFFF;
-      border: 1px solid #DFD9CC;
-      border-radius: 6px;
-      padding: 12px 16px;
-      min-width: 152px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 11px 15px;
+      min-width: 156px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -323,7 +355,7 @@
 
     .kpi-value {
       font-family: var(--font-mono);
-      font-size: clamp(20px, 2.4vw, 26px);
+      font-size: clamp(20px, 2.3vw, 25px);
       font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1.1;
@@ -331,7 +363,7 @@
     }
 
     .kpi-suffix {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--ink-muted);
       margin-left: 4px;
@@ -346,16 +378,14 @@
 
     .filter-pill {
       display: none;
-      margin-top: 6px;
-      padding: 3px 8px;
-      border-radius: 4px;
+      padding: 3px 9px;
+      border-radius: 6px;
       background: #EFEADF;
       border: 1px solid #D5CEC0;
       font-family: var(--font-mono);
       font-size: 10.5px;
       font-weight: 700;
       color: var(--ink-primary);
-      width: fit-content;
     }
 
     .filter-pill.visible {
@@ -363,7 +393,7 @@
     }
 
     /* ======================================================================
-       HEATMAP GRID (EXPLICIT NON-COLLAPSING 13PX DOTS)
+       HEATMAP GRID (STRICT NON-COLLAPSING 13PX DOTS)
        ====================================================================== */
     .heatmap-scroll {
       overflow-x: auto;
@@ -443,24 +473,23 @@
       gap: 4px;
     }
 
-    /* Guaranteed visible non-collapsing dot button */
     .dot {
+      display: block;
       width: 13px;
       height: 13px;
       min-width: 13px;
       min-height: 13px;
       border-radius: 50%;
-      display: block;
+      border: none;
       padding: 0;
       margin: 0;
-      border: 0;
+      flex-shrink: 0;
+      background-color: #D2CCC0;
+      cursor: pointer;
+      box-sizing: border-box;
       appearance: none;
       -webkit-appearance: none;
-      box-sizing: border-box;
-      cursor: pointer;
-      background-color: #D2CCC0;
       transition: transform 0.1s ease, opacity 0.15s ease;
-      flex-shrink: 0;
     }
 
     .dot:hover {
@@ -484,27 +513,17 @@
     }
 
     .dot.dimmed {
-      opacity: 0.16;
+      opacity: 0.18;
     }
 
     .dot-placeholder {
+      display: block;
       width: 13px;
       height: 13px;
+      min-width: 13px;
+      min-height: 13px;
       visibility: hidden;
       pointer-events: none;
-    }
-
-    /* Training dot colors */
-    .dot-lifting {
-      background-color: var(--train-lifting);
-    }
-
-    .dot-walking {
-      background-color: var(--train-walking);
-    }
-
-    .dot-both {
-      background: linear-gradient(90deg, #1F54E7 50%, #DC2626 50%);
     }
 
     /* ======================================================================
@@ -518,7 +537,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px 12px;
+      gap: 6px 10px;
     }
 
     .legend-btn {
@@ -526,7 +545,7 @@
       align-items: center;
       gap: 8px;
       padding: 5px 9px;
-      border-radius: 6px;
+      border-radius: 7px;
       border: 1px solid transparent;
       background: transparent;
       font-size: 13px;
@@ -567,11 +586,11 @@
       background: var(--ink-primary);
       color: #FAF7F0;
       padding: 8px 11px;
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 12px;
       font-weight: 600;
-      line-height: 1.4;
-      box-shadow: 0 10px 24px -6px rgba(20, 26, 36, 0.36);
+      line-height: 1.45;
+      box-shadow: 0 12px 26px -6px rgba(20, 26, 36, 0.38);
       white-space: nowrap;
       opacity: 0;
       transition: opacity 0.08s ease;
@@ -596,17 +615,17 @@
     }
 
     /* ======================================================================
-       FLOATING POPOVER
+       FLOATING POPOVER (POSITIONED RELATIVE TO LIVE DOT — ZERO JUMP)
        ====================================================================== */
     .popover {
       position: fixed;
       z-index: 1000;
-      width: 262px;
+      width: 284px;
       background: #FFFFFF;
       border: 1px solid #D5CEC0;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 14px;
-      box-shadow: 0 20px 44px -12px rgba(20, 26, 36, 0.28);
+      box-shadow: 0 22px 48px -12px rgba(20, 26, 36, 0.32);
       display: none;
     }
 
@@ -632,13 +651,13 @@
 
     .popover-close {
       background: transparent;
-      border: 0;
+      border: none;
       font-size: 18px;
       line-height: 1;
       color: var(--ink-muted);
       cursor: pointer;
       padding: 2px 6px;
-      border-radius: 4px;
+      border-radius: 5px;
     }
 
     .popover-close:hover {
@@ -658,14 +677,15 @@
       gap: 9px;
       width: 100%;
       padding: 8px 10px;
-      border-radius: 6px;
-      border: 1px solid #E2DDD2;
-      background: #FAF7F0;
+      border-radius: 7px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
       font-size: 13px;
       font-weight: 600;
       color: var(--ink-primary);
       cursor: pointer;
       text-align: left;
+      transition: background-color 0.1s ease, border-color 0.1s ease;
     }
 
     .popover-opt:hover {
@@ -683,9 +703,27 @@
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px solid #EAE4D8;
-      display: flex;
+      display: none;
       flex-direction: column;
       gap: 8px;
+    }
+
+    .popover-inputs.visible {
+      display: flex;
+    }
+
+    .popover-confirm-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #065F46;
     }
 
     .field-stack {
@@ -706,10 +744,10 @@
     .field-input {
       width: 100%;
       padding: 7px 9px;
-      border: 1px solid #CFC9BC;
-      border-radius: 6px;
+      border: 1px solid #CFC8B8;
+      border-radius: 7px;
       font-family: var(--font-mono);
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--ink-primary);
       background: #FFFFFF;
@@ -720,12 +758,40 @@
       outline-offset: 1px;
     }
 
+    .quick-drinks {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .quick-drink-btn {
+      padding: 6px 0;
+      border-radius: 6px;
+      border: 1px solid #CFC8B8;
+      background: #FAF7F0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .quick-drink-btn:hover {
+      background: #EFEADF;
+    }
+
+    .quick-drink-btn.selected {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #FAF7F0;
+    }
+
     .popover-clear {
       margin-top: 8px;
       width: 100%;
       padding: 7px 10px;
-      border-radius: 6px;
-      border: 1px solid #E2DDD2;
+      border-radius: 7px;
+      border: 1px solid var(--card-border);
       background: transparent;
       font-size: 12px;
       font-weight: 600;
@@ -745,7 +811,7 @@
       position: fixed;
       inset: 0;
       z-index: 1100;
-      background: rgba(20, 26, 36, 0.48);
+      background: rgba(20, 26, 36, 0.5);
       backdrop-filter: blur(2px);
       display: none;
       align-items: center;
@@ -759,14 +825,14 @@
 
     .modal-box {
       width: 100%;
-      max-width: 460px;
+      max-width: 490px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 22px;
-      box-shadow: 0 24px 56px -16px rgba(20, 26, 36, 0.35);
+      box-shadow: 0 24px 56px -16px rgba(20, 26, 36, 0.36);
     }
 
     .modal-title {
@@ -777,14 +843,20 @@
     }
 
     .modal-subtitle {
-      margin: 0 0 16px;
+      margin: 0 0 14px;
       font-size: 13px;
       color: var(--ink-muted);
       line-height: 1.45;
     }
 
     .modal-section {
-      margin-bottom: 16px;
+      padding: 12px 0;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .modal-section:first-of-type {
+      border-top: none;
+      padding-top: 4px;
     }
 
     .pill-group {
@@ -799,8 +871,8 @@
       align-items: center;
       gap: 6px;
       padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid #CFC9BC;
+      border-radius: 7px;
+      border: 1px solid #CFC8B8;
       background: #FFFFFF;
       font-size: 12px;
       font-weight: 600;
@@ -826,7 +898,7 @@
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 18px;
+      margin-top: 16px;
       padding-top: 14px;
       border-top: 1px solid var(--card-border);
     }
@@ -835,11 +907,11 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     /* ======================================================================
-       TOAST NOTIFICATION (BOTTOM-CENTER)
+       TOAST NOTIFICATION
        ====================================================================== */
     .toast {
       position: fixed;
@@ -850,7 +922,7 @@
       background: var(--ink-primary);
       color: #FAF7F0;
       padding: 10px 18px;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 12.5px;
       font-weight: 600;
       box-shadow: 0 12px 28px -8px rgba(20, 26, 36, 0.38);
@@ -869,43 +941,57 @@
     /* ======================================================================
        RESPONSIVE
        ====================================================================== */
-    @media (max-width: 720px) {
+    @media (max-width: 780px) {
       body {
         padding: 12px 10px 64px;
+      }
+      .toolbar {
+        position: static;
       }
       .poster-card {
         padding: 20px 16px;
       }
-      .control-bar {
-        position: static;
+      .hero-right {
+        align-items: flex-start;
+        width: 100%;
       }
-      .hero-row {
-        padding: 18px 0 16px;
+      .hero-kpis {
+        justify-content: flex-start;
+        width: 100%;
       }
       .kpi-box {
+        flex: 1 1 140px;
         min-width: 132px;
-        flex: 1 1 132px;
       }
       .card-legend {
         justify-content: flex-start;
+      }
+      .clear-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
 
-  <div id="error-banner" class="error-banner" role="alert"></div>
-
   <main class="app-shell">
 
-    <!-- ==================== STICKY TOP CONTROL BAR ==================== -->
-    <nav class="control-bar" aria-label="Dashboard controls">
-      <div class="control-group">
+    <!-- ==================== SHARED HEADER TOOLBAR ==================== -->
+    <nav class="toolbar" aria-label="Dashboard toolbar">
+      <div class="toolbar-group">
+        <div class="jump-pills" aria-label="Jump to section">
+          <a href="#card-training" class="jump-pill">Training</a>
+          <a href="#card-sleep" class="jump-pill">Sleep</a>
+          <a href="#card-food" class="jump-pill">Food</a>
+          <a href="#card-alcohol" class="jump-pill">Alcohol</a>
+        </div>
+        <span id="status-badge" class="status-badge">Saved locally</span>
+      </div>
+
+      <div class="toolbar-group">
         <label for="start-date-input" class="control-label">Start Date</label>
         <input type="date" id="start-date-input" class="date-input" value="2027-01-01" />
-        <button type="button" id="btn-log-today" class="btn btn-primary">Log Today</button>
-      </div>
-      <div class="control-group">
+        <button type="button" id="btn-log-today" class="btn btn-primary">+ Log Today</button>
         <button type="button" id="btn-export-json" class="btn">Export JSON</button>
         <button type="button" id="btn-import-json" class="btn">Import JSON</button>
         <input type="file" id="file-import-input" accept=".json,application/json" hidden />
@@ -913,17 +999,17 @@
       </div>
     </nav>
 
-    <!-- ==================== 3 STACKED SWISS-EDITORIAL CARDS ==================== -->
+    <!-- ==================== 4 STACKED EDITORIAL CARDS ==================== -->
     <div class="cards-stack">
 
-      <!-- CARD 1: MY TRAINING LOG -->
+      <!-- CARD 1: MY TRAINING LOG (Cobalt Blue / Bright Cobalt / Vivid Red) -->
       <section class="poster-card" id="card-training" aria-label="My Training Log">
         <header class="card-header">
           <div class="brand-lockup">
             <span class="accent-bars" aria-hidden="true">
               <span class="accent-bar" style="background:#1F54E7;"></span>
+              <span class="accent-bar" style="background:#4A77F0;"></span>
               <span class="accent-bar" style="background:#DC2626;"></span>
-              <span class="accent-bar" style="background:#141A24;"></span>
             </span>
             <span class="card-title">MY TRAINING LOG</span>
           </div>
@@ -932,10 +1018,10 @@
 
         <div class="hero-row">
           <div class="hero-left">
-            <h1 class="hero-headline"><span class="blue" id="training-count">0</span> days out of 365.</h1>
+            <h1 class="hero-headline"><span id="training-count" style="color:#1F54E7;">0</span> days out of 365.</h1>
             <p class="hero-subtitle" id="training-subtitle">I logged a workout in 0 of 52 full weeks.</p>
           </div>
-          <div>
+          <div class="hero-right">
             <div class="hero-kpis">
               <div class="kpi-box">
                 <span class="kpi-eyebrow">Total Volume</span>
@@ -944,7 +1030,7 @@
               </div>
               <div class="kpi-box">
                 <span class="kpi-eyebrow">Total Steps</span>
-                <span class="kpi-value" id="training-steps-val">0</span>
+                <span class="kpi-value" id="training-steps-val">0<span class="kpi-suffix">steps</span></span>
                 <span class="kpi-sub" id="training-steps-sub">No steps logged</span>
               </div>
             </div>
@@ -967,14 +1053,14 @@
         <footer class="card-legend" id="legend-training"></footer>
       </section>
 
-      <!-- CARD 2: MY SLEEP LOG -->
+      <!-- CARD 2: MY SLEEP LOG (Deep Violet / Lavender Indigo / Calm Teal) -->
       <section class="poster-card" id="card-sleep" aria-label="My Sleep Log">
         <header class="card-header">
           <div class="brand-lockup">
             <span class="accent-bars" aria-hidden="true">
-              <span class="accent-bar" style="background:#1E8449;"></span>
-              <span class="accent-bar" style="background:#2E86C1;"></span>
-              <span class="accent-bar" style="background:#D4AC0D;"></span>
+              <span class="accent-bar" style="background:#6D28D9;"></span>
+              <span class="accent-bar" style="background:#8B5CF6;"></span>
+              <span class="accent-bar" style="background:#3B8EA5;"></span>
             </span>
             <span class="card-title">MY SLEEP LOG</span>
           </div>
@@ -983,15 +1069,17 @@
 
         <div class="hero-row">
           <div class="hero-left">
-            <h2 class="hero-headline"><span id="sleep-count" style="color:#2E86C1;">0</span> nights out of 365.</h2>
+            <h2 class="hero-headline"><span id="sleep-count" style="color:#6D28D9;">0</span> days out of 365.</h2>
             <p class="hero-subtitle" id="sleep-subtitle">I logged sleep in 0 of 52 full weeks.</p>
           </div>
-          <div class="hero-kpis">
-            <div class="kpi-box" style="min-width:196px;">
-              <span class="kpi-eyebrow">Avg Sleep Score</span>
-              <span class="kpi-value" id="sleep-avg-val">—</span>
-              <span class="kpi-sub" id="sleep-avg-sub">No entries yet</span>
-              <span class="filter-pill" id="sleep-filter-pill"></span>
+          <div class="hero-right">
+            <div class="hero-kpis">
+              <div class="kpi-box" style="min-width:205px;">
+                <span class="kpi-eyebrow">Avg Sleep Score</span>
+                <span class="kpi-value" id="sleep-avg-val">—</span>
+                <span class="kpi-sub" id="sleep-avg-sub">No entries yet</span>
+                <span class="filter-pill" id="sleep-filter-pill" style="margin-top:4px;width:fit-content;"></span>
+              </div>
             </div>
           </div>
         </div>
@@ -1011,14 +1099,14 @@
         <footer class="card-legend" id="legend-sleep"></footer>
       </section>
 
-      <!-- CARD 3: MY FOOD SCORE -->
+      <!-- CARD 3: MY FOOD SCORE (Deep Emerald / Fresh Leaf Green / Warm Gold) -->
       <section class="poster-card" id="card-food" aria-label="My Food Score">
         <header class="card-header">
           <div class="brand-lockup">
             <span class="accent-bars" aria-hidden="true">
-              <span class="accent-bar" style="background:#1E8449;"></span>
-              <span class="accent-bar" style="background:#2E86C1;"></span>
-              <span class="accent-bar" style="background:#D4AC0D;"></span>
+              <span class="accent-bar" style="background:#0F7B53;"></span>
+              <span class="accent-bar" style="background:#2EAE72;"></span>
+              <span class="accent-bar" style="background:#D4A72C;"></span>
             </span>
             <span class="card-title">MY FOOD SCORE</span>
           </div>
@@ -1027,15 +1115,17 @@
 
         <div class="hero-row">
           <div class="hero-left">
-            <h2 class="hero-headline"><span id="food-count" style="color:#1E8449;">0</span> days out of 365.</h2>
+            <h2 class="hero-headline"><span id="food-count" style="color:#0F7B53;">0</span> days out of 365.</h2>
             <p class="hero-subtitle" id="food-subtitle">I logged food in 0 of 52 full weeks.</p>
           </div>
-          <div class="hero-kpis">
-            <div class="kpi-box" style="min-width:196px;">
-              <span class="kpi-eyebrow">Avg Food Score</span>
-              <span class="kpi-value" id="food-avg-val">—</span>
-              <span class="kpi-sub" id="food-avg-sub">No entries yet</span>
-              <span class="filter-pill" id="food-filter-pill"></span>
+          <div class="hero-right">
+            <div class="hero-kpis">
+              <div class="kpi-box" style="min-width:205px;">
+                <span class="kpi-eyebrow">Avg Food Score</span>
+                <span class="kpi-value" id="food-avg-val">—</span>
+                <span class="kpi-sub" id="food-avg-sub">No entries yet</span>
+                <span class="filter-pill" id="food-filter-pill" style="margin-top:4px;width:fit-content;"></span>
+              </div>
             </div>
           </div>
         </div>
@@ -1055,6 +1145,57 @@
         <footer class="card-legend" id="legend-food"></footer>
       </section>
 
+      <!-- CARD 4: MY ALCOHOL LOG (Burnt Copper / Warm Amber / Dry-Day Teal) -->
+      <section class="poster-card" id="card-alcohol" aria-label="My Alcohol Log">
+        <header class="card-header">
+          <div class="brand-lockup">
+            <span class="accent-bars" aria-hidden="true">
+              <span class="accent-bar" style="background:#C85214;"></span>
+              <span class="accent-bar" style="background:#E07A35;"></span>
+              <span class="accent-bar" style="background:#0E8A7E;"></span>
+            </span>
+            <span class="card-title">MY ALCOHOL LOG</span>
+          </div>
+          <div class="card-date-range" id="range-alcohol">JAN 1, 2027 – DEC 31, 2027</div>
+        </header>
+
+        <div class="hero-row">
+          <div class="hero-left">
+            <h2 class="hero-headline"><span id="alcohol-count" style="color:#C85214;">0</span> days out of 365.</h2>
+            <p class="hero-subtitle" id="alcohol-subtitle">I logged alcohol in 0 of 52 full weeks.</p>
+          </div>
+          <div class="hero-right">
+            <div class="hero-kpis">
+              <div class="kpi-box">
+                <span class="kpi-eyebrow">Dry Rate</span>
+                <span class="kpi-value" id="alcohol-dry-val">—</span>
+                <span class="kpi-sub" id="alcohol-dry-sub">0 of 0 logged days</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-eyebrow">Total Drinks</span>
+                <span class="kpi-value" id="alcohol-drinks-val">0</span>
+                <span class="kpi-sub" id="alcohol-drinks-sub">No drinks logged</span>
+              </div>
+            </div>
+            <span class="filter-pill" id="alcohol-filter-pill"></span>
+          </div>
+        </div>
+
+        <div class="heatmap-scroll">
+          <div class="heatmap-inner">
+            <div class="months-row" id="months-alcohol"></div>
+            <div class="grid-wrap">
+              <div class="weekday-col" aria-hidden="true">
+                <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+              </div>
+              <div class="dot-grid" id="grid-alcohol"></div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="card-legend" id="legend-alcohol"></footer>
+      </section>
+
     </div>
   </main>
 
@@ -1070,7 +1211,7 @@
     <div id="popover-body"></div>
   </div>
 
-  <!-- ==================== LOG TODAY MODAL ==================== -->
+  <!-- ==================== UNIFIED LOG TODAY MODAL ==================== -->
   <div id="modal-today" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-today-title">
     <div class="modal-box">
       <h3 id="modal-today-title" class="modal-title">Log Entry</h3>
@@ -1079,13 +1220,14 @@
         <input type="date" id="today-date-input" class="field-input" style="margin-top:4px;" />
       </div>
 
+      <!-- 1. Training -->
       <div class="modal-section">
         <span class="field-label">Training</span>
         <div class="pill-group" id="today-training-pills"></div>
         <div class="modal-metrics-row" id="today-training-metrics" style="display:none;">
           <div class="field-stack" id="today-vol-wrap" style="display:none;">
             <label for="today-vol-input" class="field-label">Lifting Volume (kg)</label>
-            <input type="number" id="today-vol-input" class="field-input" min="0" step="any" placeholder="e.g. 4250" />
+            <input type="number" id="today-vol-input" class="field-input" min="0" step="any" placeholder="e.g. 12450" />
           </div>
           <div class="field-stack" id="today-steps-wrap" style="display:none;">
             <label for="today-steps-input" class="field-label">Step Count</label>
@@ -1094,21 +1236,36 @@
         </div>
       </div>
 
+      <!-- 2. Sleep -->
       <div class="modal-section">
         <span class="field-label">Sleep Score</span>
         <div class="pill-group" id="today-sleep-pills"></div>
         <div class="field-stack" style="margin-top:8px;">
           <label for="today-sleep-exact" class="field-label">Exact Score (50–100, optional)</label>
-          <input type="number" id="today-sleep-exact" class="field-input" min="50" max="100" step="1" placeholder="e.g. 86" />
+          <input type="number" id="today-sleep-exact" class="field-input" min="50" max="100" step="1" placeholder="e.g. 87" />
         </div>
       </div>
 
+      <!-- 3. Food -->
       <div class="modal-section">
         <span class="field-label">Food Score</span>
         <div class="pill-group" id="today-food-pills"></div>
         <div class="field-stack" style="margin-top:8px;">
           <label for="today-food-exact" class="field-label">Exact Score (50–100, optional)</label>
-          <input type="number" id="today-food-exact" class="field-input" min="50" max="100" step="1" placeholder="e.g. 88" />
+          <input type="number" id="today-food-exact" class="field-input" min="50" max="100" step="1" placeholder="e.g. 82" />
+        </div>
+      </div>
+
+      <!-- 4. Alcohol -->
+      <div class="modal-section">
+        <span class="field-label">Alcohol</span>
+        <div class="pill-group" id="today-alcohol-pills"></div>
+        <div id="today-alcohol-details" style="display:none;margin-top:8px;">
+          <div class="quick-drinks" id="today-quick-drinks"></div>
+          <div class="field-stack" style="margin-top:8px;">
+            <label for="today-drinks-input" class="field-label">Number of Drinks (supports 0.5)</label>
+            <input type="number" id="today-drinks-input" class="field-input" min="0.5" max="50" step="0.5" placeholder="e.g. 2" />
+          </div>
         </div>
       </div>
 
@@ -1128,7 +1285,8 @@
         <button type="button" class="btn btn-danger" data-clear="training">Training Only</button>
         <button type="button" class="btn btn-danger" data-clear="sleep">Sleep Only</button>
         <button type="button" class="btn btn-danger" data-clear="food">Food Only</button>
-        <button type="button" class="btn btn-danger" data-clear="all">Everything</button>
+        <button type="button" class="btn btn-danger" data-clear="alcohol">Alcohol Only</button>
+        <button type="button" class="btn btn-danger" data-clear="all" style="grid-column:1 / -1;">Clear All Data</button>
       </div>
       <div class="modal-actions">
         <button type="button" id="clear-cancel" class="btn">Cancel</button>
@@ -1144,37 +1302,14 @@
       'use strict';
 
       /* ======================================================================
-         NON-INTRUSIVE RUNTIME ERROR BANNER
+         CONSTANTS & DISTINCT CARD PALETTES
          ====================================================================== */
-      function showErrorBanner(msg) {
-        var banner = document.getElementById('error-banner');
-        if (!banner) return;
-        banner.textContent = 'Runtime error: ' + msg;
-        banner.classList.add('visible');
-      }
-
-      window.addEventListener('error', function (e) {
-        showErrorBanner(e && e.message ? e.message : 'Unexpected script error');
-      });
-
-      window.addEventListener('unhandledrejection', function (e) {
-        var reason = e && e.reason ? (e.reason.message || String(e.reason)) : 'Unhandled promise rejection';
-        showErrorBanner(reason);
-      });
-
-      /* ======================================================================
-         CONSTANTS
-         ====================================================================== */
-      var STORAGE_KEY = 'training_sleep_food_v3';
+      var STORAGE_KEY = 'my_health_heatmaps_v3';
       var LEGACY_KEYS = [
-        'training_sleep_food_v2',
+        'my_health_heatmaps_v2',
+        'my_health_heatmaps_v1',
         'my_training_log_v2',
-        'my_training_log_v1',
-        'training_log_data',
-        'trainingLogData',
-        'workouts',
-        'training_log_v4',
-        'training_log_v3'
+        'my_training_log_v1'
       ];
       var DEFAULT_START = '2027-01-01';
       var COL_PITCH = 17; // 13px dot + 4px gap
@@ -1183,18 +1318,32 @@
       var MONTHS_CAP = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       var DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-      var SCORE_TIERS = [
-        { key: '50-60',  label: '50–60',  midpoint: 55, color: '#C0392B' },
-        { key: '60-70',  label: '60–70',  midpoint: 65, color: '#E67E22' },
-        { key: '70-80',  label: '70–80',  midpoint: 75, color: '#D4AC0D' },
-        { key: '80-90',  label: '80–90',  midpoint: 85, color: '#2E86C1' },
-        { key: '90-100', label: '90–100', midpoint: 95, color: '#1E8449' }
-      ];
-
       var TRAINING_TYPES = [
         { key: 'lifting', label: 'Lifting', legendSuffix: 'lifting days', color: '#1F54E7' },
         { key: 'walking', label: 'Walking', legendSuffix: 'walking days', color: '#DC2626' },
-        { key: 'both',    label: 'Both',    legendSuffix: 'both',         color: 'linear-gradient(90deg, #1F54E7 50%, #DC2626 50%)' }
+        { key: 'both',    label: 'Both',    legendSuffix: 'both days',    color: 'linear-gradient(90deg, #1F54E7 50%, #DC2626 50%)' }
+      ];
+
+      var SCORE_PALETTES = {
+        sleep: [
+          { key: '50-60',  label: '50–60',  midpoint: 55, color: '#C0392B' },
+          { key: '60-70',  label: '60–70',  midpoint: 65, color: '#E67E22' },
+          { key: '70-80',  label: '70–80',  midpoint: 75, color: '#D4A72C' },
+          { key: '80-90',  label: '80–90',  midpoint: 85, color: '#3B8EA5' },
+          { key: '90-100', label: '90–100', midpoint: 95, color: '#6D28D9' }
+        ],
+        food: [
+          { key: '50-60',  label: '50–60',  midpoint: 55, color: '#C0392B' },
+          { key: '60-70',  label: '60–70',  midpoint: 65, color: '#E67E22' },
+          { key: '70-80',  label: '70–80',  midpoint: 75, color: '#D4A72C' },
+          { key: '80-90',  label: '80–90',  midpoint: 85, color: '#2EAE72' },
+          { key: '90-100', label: '90–100', midpoint: 95, color: '#0F7B53' }
+        ]
+      };
+
+      var ALCOHOL_TYPES = [
+        { key: 'dry',   label: "Didn't Drink", legendSuffix: 'dry days',      color: '#0E8A7E' },
+        { key: 'drank', label: 'Drank',        legendSuffix: 'drinking days', color: '#C85214' }
       ];
 
       /* ======================================================================
@@ -1202,45 +1351,42 @@
          ====================================================================== */
       var state = {
         version: 3,
+        updatedAt: '',
         startDate: DEFAULT_START,
-        updatedAt: 0,
         training: {},
         sleep: {},
-        food: {}
+        food: {},
+        alcohol: {}
       };
 
-      var activeFilters = { training: null, sleep: null, food: null };
+      var currentWindow = null;
+      var activeFilters = { training: null, sleep: null, food: null, alcohol: null };
+      // activePopover stores { card, date, anchorLeft, anchorRight, anchorTop, anchorBottom, anchorCenterX }
       var activePopover = null;
       var toastTimer = null;
 
       /* ======================================================================
-         LOCAL-TIME-SAFE DATE HELPERS
+         LOCAL-TIME-SAFE DATE & FORMAT HELPERS
          ====================================================================== */
-      function isValidISO(str) {
-        return typeof str === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(str);
+      function isValidISO(s) {
+        return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
       }
 
       function parseLocalISO(s) {
-        if (!isValidISO(s)) {
-          return new Date(2027, 0, 1, 12, 0, 0);
-        }
+        if (!isValidISO(s)) return new Date(2027, 0, 1, 12, 0, 0);
         var parts = s.split('-').map(Number);
         var d = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
-        if (isNaN(d.getTime())) {
-          return new Date(2027, 0, 1, 12, 0, 0);
-        }
-        return d;
+        return isNaN(d.getTime()) ? new Date(2027, 0, 1, 12, 0, 0) : d;
       }
 
-      function formatLocalISO(date) {
-        var y = date.getFullYear();
-        var m = String(date.getMonth() + 1).padStart(2, '0');
-        var d = String(date.getDate()).padStart(2, '0');
-        return y + '-' + m + '-' + d;
+      function formatLocalISO(d) {
+        return d.getFullYear() + '-' +
+          String(d.getMonth() + 1).padStart(2, '0') + '-' +
+          String(d.getDate()).padStart(2, '0');
       }
 
-      function addDaysLocal(date, offset) {
-        return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 12, 0, 0);
+      function addDaysLocal(d, offset) {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset, 12, 0, 0);
       }
 
       function getTodayISO() {
@@ -1248,23 +1394,37 @@
         return formatLocalISO(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0));
       }
 
-      function formatRangeDate(date) {
-        return MONTHS_SHORT[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
+      function getMondayIndex(d) {
+        return (d.getDay() + 6) % 7; // Mon=0 ... Sun=6
       }
 
-      function formatFullDate(date) {
-        return DAYS_SHORT[date.getDay()] + ', ' + MONTHS_CAP[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
+      function formatRangeDate(d) {
+        return MONTHS_SHORT[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
       }
 
-      // Monday = 0 ... Sunday = 6
-      function getMondayIndex(date) {
-        return (date.getDay() + 6) % 7;
+      function formatFullDate(d) {
+        return DAYS_SHORT[d.getDay()] + ', ' + MONTHS_CAP[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
       }
 
       function formatNum(n) {
         var num = Number(n);
         if (!isFinite(num)) return '0';
         return num.toLocaleString('en-US', { maximumFractionDigits: 1 });
+      }
+
+      function formatDrinks(n) {
+        var num = Number(n);
+        if (!isFinite(num)) return '0';
+        return Number.isInteger(num) ? String(num) : num.toFixed(1).replace(/\.0$/, '');
+      }
+
+      function parseOptionalNum(val, isInt) {
+        if (val === null || val === undefined) return null;
+        var s = String(val).trim();
+        if (s === '') return null;
+        var n = Number(s);
+        if (!isFinite(n) || n < 0) return null;
+        return isInt ? Math.round(n) : Math.round(n * 10) / 10;
       }
 
       function scoreToRange(score) {
@@ -1277,30 +1437,52 @@
         return '90-100';
       }
 
-      function getTier(rangeKey) {
-        for (var i = 0; i < SCORE_TIERS.length; i++) {
-          if (SCORE_TIERS[i].key === rangeKey) return SCORE_TIERS[i];
+      function getScoreTier(card, key) {
+        var list = SCORE_PALETTES[card] || SCORE_PALETTES.sleep;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].key === key) return list[i];
         }
         return null;
       }
 
-      function getColorForScore(score) {
+      function getScoreColor(card, score) {
         var r = scoreToRange(score);
-        var tier = r ? getTier(r) : null;
-        return tier ? tier.color : '#141A24';
+        var t = r ? getScoreTier(card, r) : null;
+        return t ? t.color : '#141A24';
       }
 
-      function parseOptionalNum(val, isInt) {
-        if (val === null || val === undefined) return null;
-        var s = String(val).trim();
-        if (s === '') return null;
-        var n = Number(s);
-        if (!isFinite(n) || n < 0) return null;
-        return isInt ? Math.round(n) : Math.round(n * 10) / 10;
+      function focusNoScroll(el) {
+        if (!el || typeof el.focus !== 'function') return;
+        try {
+          el.focus({ preventScroll: true });
+        } catch (err) {
+          el.focus();
+        }
       }
 
       /* ======================================================================
-         STATE NORMALIZATION & LEGACY MIGRATION
+         STATUS BADGE & TOAST
+         ====================================================================== */
+      function setStatusBadge(text, isWarn) {
+        var el = document.getElementById('status-badge');
+        if (!el) return;
+        el.textContent = text;
+        el.classList.toggle('warn', Boolean(isWarn));
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('visible');
+        }, 2600);
+      }
+
+      /* ======================================================================
+         DATA NORMALIZATION & MIGRATION (my_health_heatmaps_v3)
          ====================================================================== */
       function normalizeTrainingType(val) {
         if (typeof val !== 'string') return null;
@@ -1319,13 +1501,6 @@
         }
         if (typeof raw === 'object') {
           var type = normalizeTrainingType(raw.type);
-          if (!type) {
-            var hasLift = Boolean(raw.lifting);
-            var hasWalk = Boolean(raw.walking || raw.cardio || raw.run || raw.cycling);
-            if (hasLift && hasWalk) type = 'both';
-            else if (hasLift) type = 'lifting';
-            else if (hasWalk) type = 'walking';
-          }
           if (!type) return null;
           var vol = parseOptionalNum(raw.volumeKg !== undefined ? raw.volumeKg : raw.volume, false);
           var steps = parseOptionalNum(raw.steps !== undefined ? raw.steps : raw.stepCount, true);
@@ -1341,16 +1516,16 @@
       function normalizeScoreEntry(raw) {
         if (raw === null || raw === undefined) return null;
         if (typeof raw === 'number') {
-          var nr = scoreToRange(raw);
-          return nr ? { range: nr, score: Math.round(raw) } : null;
+          var r = scoreToRange(raw);
+          return r ? { range: r, score: Math.round(raw) } : null;
         }
         if (typeof raw === 'string') {
           var cleaned = raw.trim().replace('–', '-');
-          if (getTier(cleaned)) return { range: cleaned, score: null };
-          var num = Number(cleaned);
-          if (isFinite(num)) {
-            var sr = scoreToRange(num);
-            return sr ? { range: sr, score: Math.round(num) } : null;
+          if (getScoreTier('sleep', cleaned)) return { range: cleaned, score: null };
+          var n = Number(cleaned);
+          if (isFinite(n)) {
+            var sr = scoreToRange(n);
+            return sr ? { range: sr, score: Math.round(n) } : null;
           }
           return null;
         }
@@ -1363,7 +1538,37 @@
           }
           if (typeof raw.range === 'string') {
             var rg = raw.range.trim().replace('–', '-');
-            if (getTier(rg)) return { range: rg, score: null };
+            if (getScoreTier('sleep', rg)) return { range: rg, score: null };
+          }
+        }
+        return null;
+      }
+
+      function normalizeAlcoholEntry(raw) {
+        if (raw === null || raw === undefined) return null;
+        if (typeof raw === 'number' && isFinite(raw) && raw >= 0) {
+          return raw === 0 ? { status: 'dry', drinks: 0 } : { status: 'drank', drinks: Math.round(raw * 2) / 2 };
+        }
+        if (typeof raw === 'string') {
+          var s = raw.trim().toLowerCase();
+          if (s === 'none' || s === 'dry' || s === '0') return { status: 'dry', drinks: 0 };
+          if (s === 'drank') return { status: 'drank', drinks: null };
+          var n = Number(s);
+          if (isFinite(n) && n >= 0) {
+            return n === 0 ? { status: 'dry', drinks: 0 } : { status: 'drank', drinks: Math.round(n * 2) / 2 };
+          }
+          return null;
+        }
+        if (typeof raw === 'object') {
+          var status = typeof raw.status === 'string' ? raw.status.trim().toLowerCase() : '';
+          var drinks = null;
+          if (raw.drinks !== null && raw.drinks !== undefined && String(raw.drinks).trim() !== '') {
+            var dn = Number(raw.drinks);
+            if (isFinite(dn) && dn >= 0) drinks = Math.round(dn * 2) / 2;
+          }
+          if (status === 'none' || status === 'dry' || drinks === 0) return { status: 'dry', drinks: 0 };
+          if (status === 'drank' || (typeof drinks === 'number' && drinks > 0)) {
+            return { status: 'drank', drinks: (typeof drinks === 'number' && drinks > 0) ? drinks : null };
           }
         }
         return null;
@@ -1372,53 +1577,54 @@
       function normalizeState(raw) {
         var out = {
           version: 3,
+          updatedAt: '',
           startDate: DEFAULT_START,
-          updatedAt: 0,
           training: {},
           sleep: {},
-          food: {}
+          food: {},
+          alcohol: {}
         };
         if (!raw || typeof raw !== 'object') return out;
 
-        if (isValidISO(raw.startDate)) {
-          out.startDate = raw.startDate;
-        }
-
-        if (typeof raw.updatedAt === 'number' && isFinite(raw.updatedAt)) {
-          out.updatedAt = raw.updatedAt;
-        } else if (typeof raw.updatedAt === 'string') {
-          var parsedTs = Date.parse(raw.updatedAt);
-          if (isFinite(parsedTs)) out.updatedAt = parsedTs;
+        if (isValidISO(raw.startDate)) out.startDate = raw.startDate;
+        if (typeof raw.updatedAt === 'string') out.updatedAt = raw.updatedAt;
+        else if (typeof raw.updatedAt === 'number' && isFinite(raw.updatedAt)) {
+          out.updatedAt = new Date(raw.updatedAt).toISOString();
         }
 
         var rawTraining = raw.training || raw.workouts || raw.logs || null;
-        if (!rawTraining) {
-          var keys = Object.keys(raw);
-          var looksLikeFlat = keys.some(function (k) { return isValidISO(k); });
-          if (looksLikeFlat) rawTraining = raw;
+        if (!rawTraining && Object.keys(raw).some(function (k) { return isValidISO(k); })) {
+          rawTraining = raw;
         }
-
         if (rawTraining && typeof rawTraining === 'object') {
           Object.keys(rawTraining).forEach(function (k) {
             if (!isValidISO(k)) return;
-            var entry = normalizeTrainingEntry(rawTraining[k]);
-            if (entry) out.training[k] = entry;
+            var e = normalizeTrainingEntry(rawTraining[k]);
+            if (e) out.training[k] = e;
           });
         }
 
         if (raw.sleep && typeof raw.sleep === 'object') {
           Object.keys(raw.sleep).forEach(function (k) {
             if (!isValidISO(k)) return;
-            var entry = normalizeScoreEntry(raw.sleep[k]);
-            if (entry) out.sleep[k] = entry;
+            var e = normalizeScoreEntry(raw.sleep[k]);
+            if (e) out.sleep[k] = e;
           });
         }
 
         if (raw.food && typeof raw.food === 'object') {
           Object.keys(raw.food).forEach(function (k) {
             if (!isValidISO(k)) return;
-            var entry = normalizeScoreEntry(raw.food[k]);
-            if (entry) out.food[k] = entry;
+            var e = normalizeScoreEntry(raw.food[k]);
+            if (e) out.food[k] = e;
+          });
+        }
+
+        if (raw.alcohol && typeof raw.alcohol === 'object') {
+          Object.keys(raw.alcohol).forEach(function (k) {
+            if (!isValidISO(k)) return;
+            var e = normalizeAlcoholEntry(raw.alcohol[k]);
+            if (e) out.alcohol[k] = e;
           });
         }
 
@@ -1429,31 +1635,42 @@
         return (
           Object.keys(st.training).length > 0 ||
           Object.keys(st.sleep).length > 0 ||
-          Object.keys(st.food).length > 0
+          Object.keys(st.food).length > 0 ||
+          Object.keys(st.alcohol).length > 0
         );
       }
 
+      function parseTimestamp(val) {
+        if (!val) return 0;
+        if (typeof val === 'number') return isFinite(val) ? val : 0;
+        var t = Date.parse(val);
+        return isFinite(t) ? t : 0;
+      }
+
       /* ======================================================================
-         SAFE LOCAL STORAGE & GITHUB PAGES SYNC
+         SAFE STORAGE & REMOTE WORKOUTS.JSON SYNC
          ====================================================================== */
       function saveToStorage(touchTime) {
-        if (touchTime) state.updatedAt = Date.now();
+        if (touchTime) state.updatedAt = new Date().toISOString();
         try {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          // Ignore SecurityError / QuotaExceededError in sandboxed frames
+          setStatusBadge('Saved locally', false);
+        } catch (e) {
+          setStatusBadge('Storage unavailable — export JSON to save', true);
         }
       }
 
       function loadFromStorage() {
         try {
-          var primary = window.localStorage.getItem(STORAGE_KEY);
-          if (primary) {
-            state = normalizeState(JSON.parse(primary));
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            state = normalizeState(JSON.parse(raw));
+            setStatusBadge('Saved locally', false);
             return;
           }
-        } catch (err) {
-          // Corrupt or inaccessible storage
+        } catch (e) {
+          setStatusBadge('Storage unavailable — export JSON to save', true);
+          return;
         }
 
         for (var i = 0; i < LEGACY_KEYS.length; i++) {
@@ -1466,79 +1683,63 @@
               saveToStorage(false);
               return;
             }
-          } catch (err) {
+          } catch (e) {
             // Skip unreadable legacy key
           }
         }
       }
 
-      function tryRemoteSync() {
-        var proto = window.location.protocol;
-        if (proto !== 'http:' && proto !== 'https:') return;
+      function tryFetchRemoteJson() {
         try {
+          var proto = window.location.protocol;
+          if (proto !== 'http:' && proto !== 'https:') return;
           fetch('./workouts.json', { cache: 'no-store' })
             .then(function (res) {
-              if (!res.ok) return null;
+              if (!res || !res.ok) return null;
               return res.json();
             })
             .then(function (remoteRaw) {
               if (!remoteRaw || typeof remoteRaw !== 'object') return;
               var remote = normalizeState(remoteRaw);
-              if (!hasAnyRecords(state) || remote.updatedAt > state.updatedAt) {
+              var localTs = parseTimestamp(state.updatedAt);
+              var remoteTs = parseTimestamp(remote.updatedAt);
+              if (!hasAnyRecords(state) || remoteTs > localTs) {
                 state = remote;
                 saveToStorage(false);
                 renderAll();
-                showToast('Synced from workouts.json');
+                setStatusBadge('Synced workouts.json', false);
               }
             })
             .catch(function () {
-              // Ignore missing workouts.json or network errors
+              // Silent fallback when workouts.json is absent or blocked
             });
-        } catch (err) {
-          // Ignore fetch construction errors
+        } catch (e) {
+          // Ignore sync errors
         }
       }
 
       /* ======================================================================
-         TOAST
-         ====================================================================== */
-      function showToast(message) {
-        var el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = message;
-        el.classList.add('visible');
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          el.classList.remove('visible');
-        }, 2600);
-      }
-
-      /* ======================================================================
-         BUILD 365-DAY WINDOW GEOMETRY
+         365-DAY WINDOW GEOMETRY
          ====================================================================== */
       function buildWindow() {
         var start = parseLocalISO(state.startDate);
         var end = addDaysLocal(start, 364);
-        var startOffset = getMondayIndex(start); // 0=Mon..6=Sun
+        var startOffset = getMondayIndex(start);
         var days = [];
         var months = [];
 
         for (var i = 0; i < 365; i++) {
           var d = addDaysLocal(start, i);
           var iso = formatLocalISO(d);
-          var colIndex = Math.floor((startOffset + i) / 7);
-          days.push({ offset: i, date: d, iso: iso, col: colIndex });
-
-          if (d.getDate() === 1) {
-            months.push({ label: MONTHS_SHORT[d.getMonth()], col: colIndex });
-          }
+          var col = Math.floor((startOffset + i) / 7);
+          days.push({ offset: i, date: d, iso: iso, col: col });
+          if (d.getDate() === 1) months.push({ label: MONTHS_SHORT[d.getMonth()], col: col });
         }
 
         if (months.length === 0 || months[0].col > 2) {
           months.unshift({ label: MONTHS_SHORT[start.getMonth()], col: 0 });
         }
 
-        // Skip colliding month labels
         var cleanMonths = [];
         var lastCol = -99;
         for (var m = 0; m < months.length; m++) {
@@ -1552,24 +1753,56 @@
       }
 
       /* ======================================================================
-         RENDER ALL CARDS
+         DOT VISUAL COMPUTATION & IN-PLACE UPDATES (NO GRID WIPE!)
          ====================================================================== */
-      function renderAll() {
-        var startInput = document.getElementById('start-date-input');
-        if (startInput) startInput.value = state.startDate;
-
-        var win = buildWindow();
-        var rangeText = formatRangeDate(win.start) + ' – ' + formatRangeDate(win.end);
-
-        document.getElementById('range-training').textContent = rangeText;
-        document.getElementById('range-sleep').textContent = rangeText;
-        document.getElementById('range-food').textContent = rangeText;
-
-        renderTrainingCard(win);
-        renderScoreCard('sleep', win);
-        renderScoreCard('food', win);
+      function getDotVisual(card, iso) {
+        if (card === 'training') {
+          var te = state.training[iso] || null;
+          if (!te) return { key: 'unlogged', bg: '' };
+          if (te.type === 'lifting') return { key: 'lifting', bg: '#1F54E7' };
+          if (te.type === 'walking') return { key: 'walking', bg: '#DC2626' };
+          return { key: 'both', bg: 'linear-gradient(90deg, #1F54E7 50%, #DC2626 50%)' };
+        }
+        if (card === 'alcohol') {
+          var ae = state.alcohol[iso] || null;
+          if (!ae) return { key: 'unlogged', bg: '' };
+          return ae.status === 'dry'
+            ? { key: 'dry', bg: '#0E8A7E' }
+            : { key: 'drank', bg: '#C85214' };
+        }
+        var se = state[card][iso] || null;
+        if (!se) return { key: 'unlogged', bg: '' };
+        var tier = getScoreTier(card, se.range);
+        return { key: se.range, bg: tier ? tier.color : '' };
       }
 
+      function applyDotStyleInPlace(dotEl, card, iso) {
+        var vis = getDotVisual(card, iso);
+        var filter = activeFilters[card];
+        dotEl.style.background = vis.bg;
+        dotEl.dataset.key = vis.key;
+        dotEl.classList.toggle('dimmed', filter !== null && vis.key !== filter);
+      }
+
+      function updateSingleDotInPlace(card, iso) {
+        var dotEl = document.querySelector('.dot[data-card="' + card + '"][data-date="' + iso + '"]');
+        if (dotEl) {
+          applyDotStyleInPlace(dotEl, card, iso);
+        }
+      }
+
+      function applyFilterDimmingInPlace(card) {
+        var filter = activeFilters[card];
+        var dots = document.querySelectorAll('#grid-' + card + ' .dot');
+        for (var i = 0; i < dots.length; i++) {
+          var key = dots[i].dataset.key || 'unlogged';
+          dots[i].classList.toggle('dimmed', filter !== null && key !== filter);
+        }
+      }
+
+      /* ======================================================================
+         FULL GRID BUILD (ONLY ON INIT, START-DATE CHANGE, IMPORT, OR CLEAR)
+         ====================================================================== */
       function renderMonthLabels(containerId, months) {
         var el = document.getElementById(containerId);
         el.innerHTML = '';
@@ -1582,218 +1815,55 @@
         });
       }
 
-      function renderTrainingCard(win) {
-        renderMonthLabels('months-training', win.months);
-        var grid = document.getElementById('grid-training');
-        grid.innerHTML = '';
-
-        var todayISO = getTodayISO();
-        var filter = activeFilters.training;
-        var counts = { lifting: 0, walking: 0, both: 0, unlogged: 0 };
-        var activeWeeks = {};
-        var totalVol = 0;
-        var volSessions = 0;
-        var totalSteps = 0;
-        var stepSessions = 0;
-
+      function createPlaceholders(count) {
         var frag = document.createDocumentFragment();
-        for (var p = 0; p < win.startOffset; p++) {
+        for (var p = 0; p < count; p++) {
           var ph = document.createElement('div');
           ph.className = 'dot-placeholder';
           ph.setAttribute('aria-hidden', 'true');
           frag.appendChild(ph);
         }
-
-        win.days.forEach(function (day) {
-          var entry = state.training[day.iso] || null;
-          var key = entry ? entry.type : 'unlogged';
-          counts[key] = (counts[key] || 0) + 1;
-
-          if (entry) {
-            if (day.offset < 364) {
-              activeWeeks[Math.floor(day.offset / 7)] = true;
-            }
-            if (typeof entry.volumeKg === 'number' && isFinite(entry.volumeKg)) {
-              totalVol += entry.volumeKg;
-              volSessions++;
-            }
-            if (typeof entry.steps === 'number' && isFinite(entry.steps)) {
-              totalSteps += entry.steps;
-              stepSessions++;
-            }
-          }
-
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'dot';
-          if (entry) btn.classList.add('dot-' + entry.type);
-          if (day.iso === todayISO) btn.classList.add('is-today');
-          if (filter !== null && key !== filter) btn.classList.add('dimmed');
-          btn.dataset.card = 'training';
-          btn.dataset.iso = day.iso;
-          btn.setAttribute('aria-label', 'Training ' + day.iso);
-          frag.appendChild(btn);
-        });
-
-        grid.appendChild(frag);
-
-        var activeDays = 365 - counts.unlogged;
-        document.getElementById('training-count').textContent = String(activeDays);
-        document.getElementById('training-subtitle').textContent =
-          'I logged a workout in ' + Object.keys(activeWeeks).length + ' of 52 full weeks.';
-
-        var volEl = document.getElementById('training-vol-val');
-        volEl.innerHTML = '';
-        volEl.appendChild(document.createTextNode(formatNum(totalVol)));
-        var volSuffix = document.createElement('span');
-        volSuffix.className = 'kpi-suffix';
-        volSuffix.textContent = 'kg';
-        volEl.appendChild(volSuffix);
-        document.getElementById('training-vol-sub').textContent =
-          volSessions > 0 ? (volSessions + ' lifting ' + (volSessions === 1 ? 'session' : 'sessions')) : 'No volume logged';
-
-        document.getElementById('training-steps-val').textContent = formatNum(totalSteps);
-        document.getElementById('training-steps-sub').textContent =
-          stepSessions > 0 ? (stepSessions + ' walking ' + (stepSessions === 1 ? 'session' : 'sessions')) : 'No steps logged';
-
-        var pill = document.getElementById('training-filter-pill');
-        if (filter !== null) {
-          var fLabel = filter.charAt(0).toUpperCase() + filter.slice(1);
-          pill.textContent = 'Filtered: ' + fLabel + ' · ' + (counts[filter] || 0) + ' days';
-          pill.classList.add('visible');
-        } else {
-          pill.classList.remove('visible');
-        }
-
-        // Legend
-        var legend = document.getElementById('legend-training');
-        legend.innerHTML = '';
-        TRAINING_TYPES.forEach(function (t) {
-          var btn = makeLegendButton(t.color, counts[t.key] + ' ' + t.legendSuffix, 'training', t.key);
-          legend.appendChild(btn);
-        });
-        legend.appendChild(makeLegendButton('#D2CCC0', counts.unlogged + ' unlogged', 'training', 'unlogged'));
+        return frag;
       }
 
-      function renderScoreCard(cardType, win) {
-        renderMonthLabels('months-' + cardType, win.months);
-        var grid = document.getElementById('grid-' + cardType);
+      function buildCardGrid(card, win) {
+        renderMonthLabels('months-' + card, win.months);
+        var grid = document.getElementById('grid-' + card);
         grid.innerHTML = '';
 
         var todayISO = getTodayISO();
-        var filter = activeFilters[cardType];
-        var counts = { '50-60': 0, '60-70': 0, '70-80': 0, '80-90': 0, '90-100': 0, unlogged: 0 };
-        var activeWeeks = {};
-        var sum = 0;
-        var totalScored = 0;
-        var exactCount = 0;
-        var rangeCount = 0;
-        var filterSum = 0;
-        var filterCount = 0;
-
-        var frag = document.createDocumentFragment();
-        for (var p = 0; p < win.startOffset; p++) {
-          var ph = document.createElement('div');
-          ph.className = 'dot-placeholder';
-          ph.setAttribute('aria-hidden', 'true');
-          frag.appendChild(ph);
-        }
+        var frag = createPlaceholders(win.startOffset);
 
         win.days.forEach(function (day) {
-          var entry = state[cardType][day.iso] || null;
-          var key = entry ? entry.range : 'unlogged';
-          counts[key] = (counts[key] || 0) + 1;
-
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'dot';
-
-          if (entry) {
-            var tier = getTier(entry.range);
-            if (tier) btn.style.backgroundColor = tier.color;
-            if (day.offset < 364) activeWeeks[Math.floor(day.offset / 7)] = true;
-
-            var hasExact = typeof entry.score === 'number' && isFinite(entry.score);
-            var val = hasExact ? entry.score : (tier ? tier.midpoint : null);
-            if (val !== null) {
-              sum += val;
-              totalScored++;
-              if (hasExact) exactCount++;
-              else rangeCount++;
-              if (filter !== null && key === filter) {
-                filterSum += val;
-                filterCount++;
-              }
-            }
-          }
-
           if (day.iso === todayISO) btn.classList.add('is-today');
-          if (filter !== null && key !== filter) btn.classList.add('dimmed');
-          btn.dataset.card = cardType;
-          btn.dataset.iso = day.iso;
-          btn.setAttribute('aria-label', cardType + ' ' + day.iso);
+          btn.dataset.card = card;
+          btn.dataset.date = day.iso;
+          btn.setAttribute('aria-label', card + ' ' + day.iso);
+
+          applyDotStyleInPlace(btn, card, day.iso);
+
+          btn.addEventListener('mouseenter', function () { showTooltipForDot(btn); });
+          btn.addEventListener('mouseleave', hideTooltip);
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            openPopover(card, day.iso, btn);
+          });
+
           frag.appendChild(btn);
         });
 
         grid.appendChild(frag);
-
-        var loggedDays = 365 - counts.unlogged;
-        document.getElementById(cardType + '-count').textContent = String(loggedDays);
-        var nounPlural = cardType === 'sleep' ? 'nights' : 'days';
-        var nounSingular = cardType === 'sleep' ? 'night' : 'day';
-        var verbNoun = cardType === 'sleep' ? 'sleep' : 'food';
-        document.getElementById(cardType + '-subtitle').textContent =
-          'I logged ' + verbNoun + ' in ' + Object.keys(activeWeeks).length + ' of 52 full weeks.';
-
-        var avgEl = document.getElementById(cardType + '-avg-val');
-        var subEl = document.getElementById(cardType + '-avg-sub');
-        var pillEl = document.getElementById(cardType + '-filter-pill');
-
-        avgEl.innerHTML = '';
-        if (totalScored === 0) {
-          avgEl.textContent = '—';
-          avgEl.style.color = '#141A24';
-          subEl.textContent = 'No entries yet';
-        } else {
-          var avg = sum / totalScored;
-          avgEl.style.color = getColorForScore(avg);
-          avgEl.appendChild(document.createTextNode(avg.toFixed(1)));
-          var sfx = document.createElement('span');
-          sfx.className = 'kpi-suffix';
-          sfx.textContent = '/ 100';
-          avgEl.appendChild(sfx);
-
-          var unitWord = totalScored === 1 ? nounSingular : nounPlural;
-          if (exactCount === 0) {
-            subEl.textContent = 'Across ' + totalScored + ' ' + unitWord + ' · est. from ranges';
-          } else {
-            subEl.textContent = 'Across ' + totalScored + ' ' + unitWord + ' · ' + exactCount + ' exact, ' + rangeCount + ' range';
-          }
-        }
-
-        if (filter !== null && filter !== 'unlogged' && filterCount > 0) {
-          var tierObj = getTier(filter);
-          var fAvg = (filterSum / filterCount).toFixed(1);
-          pillEl.textContent = (tierObj ? tierObj.label : filter) + ': ' + fAvg + ' avg · ' + filterCount + ' ' + (filterCount === 1 ? nounSingular : nounPlural);
-          pillEl.classList.add('visible');
-        } else {
-          pillEl.classList.remove('visible');
-        }
-
-        var legend = document.getElementById('legend-' + cardType);
-        legend.innerHTML = '';
-        SCORE_TIERS.forEach(function (t) {
-          legend.appendChild(makeLegendButton(t.color, counts[t.key] + ' ' + t.label, cardType, t.key));
-        });
-        legend.appendChild(makeLegendButton('#D2CCC0', counts.unlogged + ' unlogged', cardType, 'unlogged'));
       }
 
-      function makeLegendButton(swatchBg, text, cardType, key) {
+      function makeLegendBtn(swatchBg, text, card, key) {
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'legend-btn';
-        if (activeFilters[cardType] === key) btn.classList.add('active');
-        else if (activeFilters[cardType] !== null) btn.classList.add('inactive');
+        if (activeFilters[card] === key) btn.classList.add('active');
+        else if (activeFilters[card] !== null) btn.classList.add('inactive');
 
         var sw = document.createElement('span');
         sw.className = 'swatch';
@@ -1805,20 +1875,233 @@
         btn.appendChild(lbl);
 
         btn.addEventListener('click', function () {
-          activeFilters[cardType] = activeFilters[cardType] === key ? null : key;
-          var win = buildWindow();
-          if (cardType === 'training') renderTrainingCard(win);
-          else renderScoreCard(cardType, win);
+          activeFilters[card] = activeFilters[card] === key ? null : key;
+          applyFilterDimmingInPlace(card);
+          updateCardMetrics(card);
         });
         return btn;
       }
 
       /* ======================================================================
-         HOVER TOOLTIP
+         IN-PLACE CARD METRICS, KPIS & LEGEND UPDATES (NEVER TOUCHES GRID DOM)
+         ====================================================================== */
+      function updateCardMetrics(card) {
+        if (!currentWindow) currentWindow = buildWindow();
+        var win = currentWindow;
+        var filter = activeFilters[card];
+
+        if (card === 'training') {
+          var counts = { lifting: 0, walking: 0, both: 0, unlogged: 0 };
+          var activeWeeks = {};
+          var totalVol = 0, volSessions = 0;
+          var totalSteps = 0, stepDays = 0;
+
+          win.days.forEach(function (day) {
+            var entry = state.training[day.iso] || null;
+            var key = entry ? entry.type : 'unlogged';
+            counts[key]++;
+            if (entry) {
+              if (day.offset < 364) activeWeeks[Math.floor(day.offset / 7)] = true;
+              if (typeof entry.volumeKg === 'number') { totalVol += entry.volumeKg; volSessions++; }
+              if (typeof entry.steps === 'number') { totalSteps += entry.steps; stepDays++; }
+            }
+          });
+
+          document.getElementById('training-count').textContent = String(365 - counts.unlogged);
+          document.getElementById('training-subtitle').textContent =
+            'I logged a workout in ' + Object.keys(activeWeeks).length + ' of 52 full weeks.';
+
+          var volVal = document.getElementById('training-vol-val');
+          volVal.innerHTML = '';
+          volVal.appendChild(document.createTextNode(formatNum(totalVol)));
+          var vs = document.createElement('span'); vs.className = 'kpi-suffix'; vs.textContent = 'kg';
+          volVal.appendChild(vs);
+          document.getElementById('training-vol-sub').textContent =
+            volSessions > 0 ? (volSessions + ' lifting ' + (volSessions === 1 ? 'session' : 'sessions')) : 'No volume logged';
+
+          var stVal = document.getElementById('training-steps-val');
+          stVal.innerHTML = '';
+          stVal.appendChild(document.createTextNode(formatNum(totalSteps)));
+          var ss = document.createElement('span'); ss.className = 'kpi-suffix'; ss.textContent = 'steps';
+          stVal.appendChild(ss);
+          document.getElementById('training-steps-sub').textContent =
+            stepDays > 0 ? (stepDays + ' walking ' + (stepDays === 1 ? 'day' : 'days')) : 'No steps logged';
+
+          var pill = document.getElementById('training-filter-pill');
+          if (filter !== null) {
+            var fl = filter.charAt(0).toUpperCase() + filter.slice(1);
+            pill.textContent = 'Filtered: ' + fl + ' · ' + counts[filter] + ' ' + (counts[filter] === 1 ? 'day' : 'days');
+            pill.classList.add('visible');
+          } else {
+            pill.classList.remove('visible');
+          }
+
+          var legend = document.getElementById('legend-training');
+          legend.innerHTML = '';
+          TRAINING_TYPES.forEach(function (t) {
+            legend.appendChild(makeLegendBtn(t.color, counts[t.key] + ' ' + t.legendSuffix, 'training', t.key));
+          });
+          legend.appendChild(makeLegendBtn('#D2CCC0', counts.unlogged + ' unlogged', 'training', 'unlogged'));
+          return;
+        }
+
+        if (card === 'alcohol') {
+          var aCounts = { dry: 0, drank: 0, unlogged: 0 };
+          var aWeeks = {};
+          var totalDrinks = 0;
+          var countedDrinkDays = 0;
+
+          win.days.forEach(function (day) {
+            var entry = state.alcohol[day.iso] || null;
+            var key = entry ? entry.status : 'unlogged';
+            aCounts[key]++;
+            if (entry) {
+              if (day.offset < 364) aWeeks[Math.floor(day.offset / 7)] = true;
+              if (entry.status === 'drank' && typeof entry.drinks === 'number' && entry.drinks > 0) {
+                totalDrinks += entry.drinks;
+                countedDrinkDays++;
+              }
+            }
+          });
+
+          var loggedDays = 365 - aCounts.unlogged;
+          document.getElementById('alcohol-count').textContent = String(loggedDays);
+          document.getElementById('alcohol-subtitle').textContent =
+            'I logged alcohol in ' + Object.keys(aWeeks).length + ' of 52 full weeks.';
+
+          var dryValEl = document.getElementById('alcohol-dry-val');
+          if (loggedDays === 0) {
+            dryValEl.textContent = '—';
+            dryValEl.style.color = '#141A24';
+          } else {
+            var rate = (aCounts.dry / loggedDays) * 100;
+            dryValEl.textContent = Math.round(rate) + '%';
+            dryValEl.style.color = rate >= 70 ? '#0E8A7E' : (rate >= 40 ? '#E07A35' : '#C85214');
+          }
+          document.getElementById('alcohol-dry-sub').textContent = aCounts.dry + ' of ' + loggedDays + ' logged days';
+
+          document.getElementById('alcohol-drinks-val').textContent = formatDrinks(totalDrinks);
+          var drinkSub = 'No drinks logged';
+          if (aCounts.drank > 0) {
+            if (countedDrinkDays > 0) {
+              drinkSub = 'Avg ' + (totalDrinks / countedDrinkDays).toFixed(1) + ' / drinking day';
+            } else {
+              drinkSub = aCounts.drank + ' uncounted drinking ' + (aCounts.drank === 1 ? 'day' : 'days');
+            }
+          }
+          document.getElementById('alcohol-drinks-sub').textContent = drinkSub;
+
+          var aPill = document.getElementById('alcohol-filter-pill');
+          if (filter !== null) {
+            var lbl = filter === 'dry' ? 'Dry days' : (filter === 'drank' ? 'Drinking days' : 'Unlogged');
+            aPill.textContent = 'Filtered: ' + lbl + ' · ' + aCounts[filter] + ' ' + (aCounts[filter] === 1 ? 'day' : 'days');
+            aPill.classList.add('visible');
+          } else {
+            aPill.classList.remove('visible');
+          }
+
+          var aLegend = document.getElementById('legend-alcohol');
+          aLegend.innerHTML = '';
+          ALCOHOL_TYPES.forEach(function (t) {
+            aLegend.appendChild(makeLegendBtn(t.color, aCounts[t.key] + ' ' + t.legendSuffix, 'alcohol', t.key));
+          });
+          aLegend.appendChild(makeLegendBtn('#D2CCC0', aCounts.unlogged + ' unlogged', 'alcohol', 'unlogged'));
+          return;
+        }
+
+        // Sleep or Food
+        var sCounts = { '50-60': 0, '60-70': 0, '70-80': 0, '80-90': 0, '90-100': 0, unlogged: 0 };
+        var sWeeks = {};
+        var sum = 0, totalScored = 0, exactCount = 0, estCount = 0;
+        var fSum = 0, fCount = 0;
+
+        win.days.forEach(function (day) {
+          var entry = state[card][day.iso] || null;
+          var key = entry ? entry.range : 'unlogged';
+          sCounts[key]++;
+          if (entry) {
+            var tier = getScoreTier(card, entry.range);
+            if (day.offset < 364) sWeeks[Math.floor(day.offset / 7)] = true;
+            var hasExact = typeof entry.score === 'number' && isFinite(entry.score);
+            var val = hasExact ? entry.score : (tier ? tier.midpoint : null);
+            if (val !== null) {
+              sum += val;
+              totalScored++;
+              if (hasExact) exactCount++; else estCount++;
+              if (filter !== null && key === filter) { fSum += val; fCount++; }
+            }
+          }
+        });
+
+        var logged = 365 - sCounts.unlogged;
+        var nounP = card === 'sleep' ? 'nights' : 'days';
+        var nounS = card === 'sleep' ? 'night' : 'day';
+        document.getElementById(card + '-count').textContent = String(logged);
+        document.getElementById(card + '-subtitle').textContent =
+          'I logged ' + (card === 'sleep' ? 'sleep' : 'food') + ' in ' + Object.keys(sWeeks).length + ' of 52 full weeks.';
+
+        var avgEl = document.getElementById(card + '-avg-val');
+        var subEl = document.getElementById(card + '-avg-sub');
+        avgEl.innerHTML = '';
+
+        if (totalScored === 0) {
+          avgEl.textContent = '—';
+          avgEl.style.color = '#141A24';
+          subEl.textContent = 'No entries yet';
+        } else {
+          var avg = sum / totalScored;
+          avgEl.style.color = getScoreColor(card, avg);
+          avgEl.appendChild(document.createTextNode(avg.toFixed(1)));
+          var sfx = document.createElement('span'); sfx.className = 'kpi-suffix'; sfx.textContent = '/ 100';
+          avgEl.appendChild(sfx);
+
+          var uw = totalScored === 1 ? nounS : nounP;
+          if (estCount === 0) subEl.textContent = 'Across ' + totalScored + ' ' + uw + ' · ' + exactCount + ' exact';
+          else if (exactCount === 0) subEl.textContent = 'Across ' + totalScored + ' ' + uw + ' · est. from ranges';
+          else subEl.textContent = 'Across ' + totalScored + ' ' + uw + ' · ' + exactCount + ' exact, ' + estCount + ' range';
+        }
+
+        var pillEl = document.getElementById(card + '-filter-pill');
+        if (filter !== null && filter !== 'unlogged' && fCount > 0) {
+          var tierObj = getScoreTier(card, filter);
+          pillEl.textContent = (tierObj ? tierObj.label : filter) + ': ' + (fSum / fCount).toFixed(1) + ' avg · ' + fCount + ' ' + (fCount === 1 ? nounS : nounP);
+          pillEl.classList.add('visible');
+        } else {
+          pillEl.classList.remove('visible');
+        }
+
+        var sLegend = document.getElementById('legend-' + card);
+        sLegend.innerHTML = '';
+        SCORE_PALETTES[card].forEach(function (t) {
+          sLegend.appendChild(makeLegendBtn(t.color, sCounts[t.key] + ' ' + t.label, card, t.key));
+        });
+        sLegend.appendChild(makeLegendBtn('#D2CCC0', sCounts.unlogged + ' unlogged', card, 'unlogged'));
+      }
+
+      function renderAll() {
+        var dateInput = document.getElementById('start-date-input');
+        if (dateInput) dateInput.value = state.startDate;
+
+        currentWindow = buildWindow();
+        var rangeText = formatRangeDate(currentWindow.start) + ' – ' + formatRangeDate(currentWindow.end);
+
+        document.getElementById('range-training').textContent = rangeText;
+        document.getElementById('range-sleep').textContent = rangeText;
+        document.getElementById('range-food').textContent = rangeText;
+        document.getElementById('range-alcohol').textContent = rangeText;
+
+        ['training', 'sleep', 'food', 'alcohol'].forEach(function (card) {
+          buildCardGrid(card, currentWindow);
+          updateCardMetrics(card);
+        });
+      }
+
+      /* ======================================================================
+         TOOLTIP
          ====================================================================== */
       function showTooltipForDot(dot) {
         var card = dot.dataset.card;
-        var iso = dot.dataset.iso;
+        var iso = dot.dataset.date;
         var tip = document.getElementById('tooltip');
         tip.innerHTML = '';
 
@@ -1834,38 +2117,43 @@
         var txt = document.createElement('span');
 
         if (card === 'training') {
-          var tEntry = state.training[iso];
-          if (!tEntry) {
+          var te = state.training[iso];
+          if (!te) {
             sw.style.background = '#D2CCC0';
             txt.textContent = 'Unlogged';
           } else {
-            if (tEntry.type === 'lifting') sw.style.background = '#1F54E7';
-            else if (tEntry.type === 'walking') sw.style.background = '#DC2626';
-            else sw.style.background = 'linear-gradient(90deg, #1F54E7 50%, #DC2626 50%)';
-
-            var parts = [];
-            if (tEntry.type === 'lifting') parts.push('Lifting');
-            else if (tEntry.type === 'walking') parts.push('Walking');
-            else parts.push('Both');
-
-            if (typeof tEntry.volumeKg === 'number') parts.push(formatNum(tEntry.volumeKg) + ' kg');
-            if (typeof tEntry.steps === 'number') parts.push(formatNum(tEntry.steps) + ' steps');
+            sw.style.background = te.type === 'lifting' ? '#1F54E7' : (te.type === 'walking' ? '#DC2626' : 'linear-gradient(90deg, #1F54E7 50%, #DC2626 50%)');
+            var parts = [te.type === 'lifting' ? 'Lifting' : (te.type === 'walking' ? 'Walking' : 'Both')];
+            if (typeof te.volumeKg === 'number') parts.push(formatNum(te.volumeKg) + ' kg');
+            if (typeof te.steps === 'number') parts.push(formatNum(te.steps) + ' steps');
             txt.textContent = parts.join(' · ');
           }
+        } else if (card === 'alcohol') {
+          var ae = state.alcohol[iso];
+          if (!ae) {
+            sw.style.background = '#D2CCC0';
+            txt.textContent = 'Unlogged';
+          } else if (ae.status === 'dry') {
+            sw.style.background = '#0E8A7E';
+            txt.textContent = "Didn't Drink · 0 drinks";
+          } else {
+            sw.style.background = '#C85214';
+            if (typeof ae.drinks === 'number' && ae.drinks > 0) {
+              txt.textContent = 'Drank · ' + formatDrinks(ae.drinks) + (ae.drinks === 1 ? ' drink' : ' drinks');
+            } else {
+              txt.textContent = 'Drank';
+            }
+          }
         } else {
-          var sEntry = state[card][iso];
-          if (!sEntry) {
+          var se = state[card][iso];
+          if (!se) {
             sw.style.background = '#D2CCC0';
             txt.textContent = 'Unlogged';
           } else {
-            var tier = getTier(sEntry.range);
+            var tier = getScoreTier(card, se.range);
             sw.style.background = tier ? tier.color : '#D2CCC0';
-            var rLabel = tier ? tier.label : sEntry.range;
-            if (typeof sEntry.score === 'number') {
-              txt.textContent = rLabel + ' · Score: ' + sEntry.score;
-            } else {
-              txt.textContent = rLabel + ' (range)';
-            }
+            var rl = tier ? tier.label : se.range;
+            txt.textContent = typeof se.score === 'number' ? (rl + ' · Score ' + se.score) : (rl + ' (est.)');
           }
         }
 
@@ -1875,10 +2163,9 @@
         tip.classList.add('visible');
 
         var rect = dot.getBoundingClientRect();
-        var tipRect = tip.getBoundingClientRect();
-        var left = rect.left + rect.width / 2 - tipRect.width / 2;
-        left = Math.max(8, Math.min(window.innerWidth - tipRect.width - 8, left));
-        var top = rect.top - tipRect.height - 8;
+        var tr = tip.getBoundingClientRect();
+        var left = Math.max(8, Math.min(window.innerWidth - tr.width - 8, rect.left + rect.width / 2 - tr.width / 2));
+        var top = rect.top - tr.height - 8;
         if (top < 8) top = rect.bottom + 8;
         tip.style.left = left + 'px';
         tip.style.top = top + 'px';
@@ -1889,366 +2176,595 @@
       }
 
       /* ======================================================================
-         FLOATING POPOVER
+         FLOATING POPOVER (ZERO JUMP, LIVE IN-PLACE UPDATES, INSTANT INPUTS)
          ====================================================================== */
-      function positionPopover(anchorEl) {
+      function positionPopover() {
+        if (!activePopover) return;
         var pop = document.getElementById('popover');
-        var rect = anchorEl.getBoundingClientRect();
-        var popRect = pop.getBoundingClientRect();
-        var left = rect.left + rect.width / 2 - popRect.width / 2;
-        left = Math.max(10, Math.min(window.innerWidth - popRect.width - 10, left));
-        var top = rect.bottom + 10;
-        if (top + popRect.height > window.innerHeight - 10) {
-          top = rect.top - popRect.height - 10;
+        if (!pop.classList.contains('open')) return;
+
+        // 1. Prefer live connected dot in DOM
+        var vLeft, vTop, vBottom, vCenterX;
+        var liveDot = document.querySelector(
+          '.dot[data-card="' + activePopover.card + '"][data-date="' + activePopover.date + '"]'
+        );
+
+        if (liveDot && liveDot.isConnected) {
+          var r = liveDot.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            vLeft = r.left;
+            vTop = r.top;
+            vBottom = r.bottom;
+            vCenterX = r.left + r.width / 2;
+            // Refresh cached document coordinates
+            activePopover.anchorLeft = r.left + window.scrollX;
+            activePopover.anchorRight = r.right + window.scrollX;
+            activePopover.anchorTop = r.top + window.scrollY;
+            activePopover.anchorBottom = r.bottom + window.scrollY;
+            activePopover.anchorCenterX = vCenterX + window.scrollX;
+          }
         }
-        top = Math.max(10, Math.min(window.innerHeight - popRect.height - 10, top));
-        pop.style.left = left + 'px';
-        pop.style.top = top + 'px';
+
+        // 2. Fallback to cached document coordinates (NEVER 0,0)
+        if (vCenterX === undefined) {
+          vLeft = activePopover.anchorLeft - window.scrollX;
+          vTop = activePopover.anchorTop - window.scrollY;
+          vBottom = activePopover.anchorBottom - window.scrollY;
+          vCenterX = activePopover.anchorCenterX - window.scrollX;
+        }
+
+        var pr = pop.getBoundingClientRect();
+        var popW = pr.width || 284;
+        var popH = pr.height || 180;
+        var margin = 12;
+
+        var left = Math.max(margin, Math.min(window.innerWidth - popW - margin, vCenterX - popW / 2));
+
+        // Prefer below dot; flip above ONLY if not enough room below AND enough room above
+        var spaceBelow = window.innerHeight - vBottom - margin;
+        var spaceAbove = vTop - margin;
+        var top;
+        if (spaceBelow >= popH + 8) {
+          top = vBottom + 8;
+        } else if (spaceAbove >= popH + 8) {
+          top = vTop - popH - 8;
+        } else {
+          // Clamp within viewport near dot
+          top = Math.max(margin, Math.min(window.innerHeight - popH - margin, vBottom + 8));
+        }
+
+        pop.style.left = Math.round(left) + 'px';
+        pop.style.top = Math.round(top) + 'px';
       }
 
-      function closePopover(shouldAutoSave) {
-        if (shouldAutoSave && activePopover && typeof activePopover.saveFn === 'function') {
-          activePopover.saveFn(false);
-        }
+      function closePopover() {
         document.getElementById('popover').classList.remove('open');
         activePopover = null;
       }
 
-      function openPopover(card, iso, anchorEl) {
+      function makePopOption(swatchBg, label, isSelected, onClick) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'popover-opt' + (isSelected ? ' selected' : '');
+        var sw = document.createElement('span');
+        sw.className = 'swatch';
+        sw.style.background = swatchBg;
+        btn.appendChild(sw);
+        var sp = document.createElement('span');
+        sp.textContent = label;
+        btn.appendChild(sp);
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          onClick();
+        });
+        return btn;
+      }
+
+      function makeDoneButton() {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-primary';
+        btn.style.width = '100%';
+        btn.textContent = 'Done';
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          closePopover();
+        });
+        return btn;
+      }
+
+      function openPopover(card, iso, dotEl) {
         hideTooltip();
         var pop = document.getElementById('popover');
         var body = document.getElementById('popover-body');
         document.getElementById('popover-date').textContent = formatFullDate(parseLocalISO(iso));
         body.innerHTML = '';
 
-        activePopover = { card: card, iso: iso, anchorEl: anchorEl, saveFn: null };
+        // Cache dot's document coordinates immediately
+        var rect = dotEl.getBoundingClientRect();
+        activePopover = {
+          card: card,
+          date: iso,
+          anchorLeft: rect.left + window.scrollX,
+          anchorRight: rect.right + window.scrollX,
+          anchorTop: rect.top + window.scrollY,
+          anchorBottom: rect.bottom + window.scrollY,
+          anchorCenterX: rect.left + rect.width / 2 + window.scrollX
+        };
 
-        var opts = document.createElement('div');
-        opts.className = 'popover-options';
-        body.appendChild(opts);
-
+        /* ------------------------------------------------------------------
+           1. TRAINING POPOVER (Built once; bottom panel toggles in place)
+           ------------------------------------------------------------------ */
         if (card === 'training') {
           var existing = state.training[iso] || null;
           var selType = existing ? existing.type : null;
-          var volVal = existing && typeof existing.volumeKg === 'number' ? String(existing.volumeKg) : '';
-          var stepsVal = existing && typeof existing.steps === 'number' ? String(existing.steps) : '';
 
-          var inputsBox = document.createElement('div');
-          inputsBox.className = 'popover-inputs';
+          var optsWrap = document.createElement('div');
+          optsWrap.className = 'popover-options';
+          var inputsWrap = document.createElement('div');
+          inputsWrap.className = 'popover-inputs';
 
-          var saveTraining = function (closeAfter) {
-            if (!selType) {
-              delete state.training[iso];
-            } else {
-              var vol = parseOptionalNum(volVal, false);
-              var steps = parseOptionalNum(stepsVal, true);
-              state.training[iso] = {
-                type: selType,
-                volumeKg: (selType === 'lifting' || selType === 'both') ? vol : null,
-                steps: (selType === 'walking' || selType === 'both') ? steps : null
-              };
-            }
-            saveToStorage(true);
-            renderTrainingCard(buildWindow());
-            if (closeAfter) closePopover(false);
-          };
+          // Volume field
+          var volWrap = document.createElement('div');
+          volWrap.className = 'field-stack';
+          var volLbl = document.createElement('label');
+          volLbl.className = 'field-label';
+          volLbl.textContent = 'Lifting Volume (kg)';
+          var volInput = document.createElement('input');
+          volInput.type = 'number';
+          volInput.min = '0';
+          volInput.step = 'any';
+          volInput.placeholder = 'e.g. 12450';
+          volInput.className = 'field-input';
+          volInput.value = (existing && typeof existing.volumeKg === 'number') ? String(existing.volumeKg) : '';
+          volWrap.appendChild(volLbl);
+          volWrap.appendChild(volInput);
 
-          activePopover.saveFn = saveTraining;
+          // Steps field
+          var stepsWrap = document.createElement('div');
+          stepsWrap.className = 'field-stack';
+          var stepsLbl = document.createElement('label');
+          stepsLbl.className = 'field-label';
+          stepsLbl.textContent = 'Step Count';
+          var stepsInput = document.createElement('input');
+          stepsInput.type = 'number';
+          stepsInput.min = '0';
+          stepsInput.step = '1';
+          stepsInput.placeholder = 'e.g. 10500';
+          stepsInput.className = 'field-input';
+          stepsInput.value = (existing && typeof existing.steps === 'number') ? String(existing.steps) : '';
+          stepsWrap.appendChild(stepsLbl);
+          stepsWrap.appendChild(stepsInput);
 
-          var renderMetricInputs = function () {
-            inputsBox.innerHTML = '';
-            if (!selType) {
-              inputsBox.style.display = 'none';
-              positionPopover(anchorEl);
-              return;
-            }
-            inputsBox.style.display = 'flex';
-
-            if (selType === 'lifting' || selType === 'both') {
-              var f1 = document.createElement('div');
-              f1.className = 'field-stack';
-              var l1 = document.createElement('label');
-              l1.className = 'field-label';
-              l1.textContent = 'Lifting Volume (kg)';
-              var i1 = document.createElement('input');
-              i1.type = 'number';
-              i1.min = '0';
-              i1.step = 'any';
-              i1.placeholder = 'e.g. 4250';
-              i1.className = 'field-input';
-              i1.value = volVal;
-              i1.addEventListener('input', function () { volVal = i1.value; });
-              i1.addEventListener('keydown', function (ev) {
-                if (ev.key === 'Enter') { ev.preventDefault(); saveTraining(true); }
-              });
-              f1.appendChild(l1);
-              f1.appendChild(i1);
-              inputsBox.appendChild(f1);
-            }
-
-            if (selType === 'walking' || selType === 'both') {
-              var f2 = document.createElement('div');
-              f2.className = 'field-stack';
-              var l2 = document.createElement('label');
-              l2.className = 'field-label';
-              l2.textContent = 'Step Count';
-              var i2 = document.createElement('input');
-              i2.type = 'number';
-              i2.min = '0';
-              i2.step = '1';
-              i2.placeholder = 'e.g. 10500';
-              i2.className = 'field-input';
-              i2.value = stepsVal;
-              i2.addEventListener('input', function () { stepsVal = i2.value; });
-              i2.addEventListener('keydown', function (ev) {
-                if (ev.key === 'Enter') { ev.preventDefault(); saveTraining(true); }
-              });
-              f2.appendChild(l2);
-              f2.appendChild(i2);
-              inputsBox.appendChild(f2);
-            }
-
-            var saveBtn = document.createElement('button');
-            saveBtn.type = 'button';
-            saveBtn.className = 'btn btn-primary';
-            saveBtn.style.width = '100%';
-            saveBtn.textContent = 'Save';
-            saveBtn.addEventListener('click', function () { saveTraining(true); });
-            inputsBox.appendChild(saveBtn);
-            positionPopover(anchorEl);
-          };
-
-          TRAINING_TYPES.forEach(function (t) {
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'popover-opt' + (selType === t.key ? ' selected' : '');
-            btn.dataset.key = t.key;
-            var sw = document.createElement('span');
-            sw.className = 'swatch';
-            sw.style.background = t.color;
-            btn.appendChild(sw);
-            var span = document.createElement('span');
-            span.textContent = t.label;
-            btn.appendChild(span);
-            btn.addEventListener('click', function () {
-              selType = t.key;
-              opts.querySelectorAll('.popover-opt').forEach(function (el) {
-                el.classList.toggle('selected', el.dataset.key === selType);
-              });
-              saveTraining(false);
-              renderMetricInputs();
-            });
-            opts.appendChild(btn);
-          });
-
-          body.appendChild(inputsBox);
+          inputsWrap.appendChild(volWrap);
+          inputsWrap.appendChild(stepsWrap);
+          inputsWrap.appendChild(makeDoneButton());
 
           var clearBtn = document.createElement('button');
           clearBtn.type = 'button';
           clearBtn.className = 'popover-clear';
           clearBtn.textContent = 'Clear';
-          clearBtn.addEventListener('click', function () {
+          clearBtn.style.display = existing ? 'block' : 'none';
+
+          var optBtns = {};
+
+          var saveTrainingLive = function () {
+            if (!selType) {
+              delete state.training[iso];
+            } else {
+              state.training[iso] = {
+                type: selType,
+                volumeKg: (selType === 'lifting' || selType === 'both') ? parseOptionalNum(volInput.value, false) : null,
+                steps: (selType === 'walking' || selType === 'both') ? parseOptionalNum(stepsInput.value, true) : null
+              };
+            }
+            saveToStorage(true);
+            updateSingleDotInPlace('training', iso);
+            updateCardMetrics('training');
+            clearBtn.style.display = state.training[iso] ? 'block' : 'none';
+          };
+
+          var syncTrainingUI = function (shouldFocus) {
+            Object.keys(optBtns).forEach(function (k) {
+              optBtns[k].classList.toggle('selected', selType === k);
+            });
+            var showVol = selType === 'lifting' || selType === 'both';
+            var showSteps = selType === 'walking' || selType === 'both';
+            inputsWrap.classList.toggle('visible', showVol || showSteps);
+            volWrap.style.display = showVol ? 'flex' : 'none';
+            stepsWrap.style.display = showSteps ? 'flex' : 'none';
+            positionPopover();
+            if (shouldFocus) {
+              if (showVol) focusNoScroll(volInput);
+              else if (showSteps) focusNoScroll(stepsInput);
+            }
+          };
+
+          TRAINING_TYPES.forEach(function (t) {
+            var btn = makePopOption(t.color, t.label, selType === t.key, function () {
+              selType = t.key;
+              saveTrainingLive();
+              syncTrainingUI(true);
+            });
+            optBtns[t.key] = btn;
+            optsWrap.appendChild(btn);
+          });
+
+          volInput.addEventListener('input', saveTrainingLive);
+          stepsInput.addEventListener('input', saveTrainingLive);
+          volInput.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') { ev.preventDefault(); closePopover(); }
+          });
+          stepsInput.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') { ev.preventDefault(); closePopover(); }
+          });
+
+          clearBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
             delete state.training[iso];
             saveToStorage(true);
-            renderTrainingCard(buildWindow());
-            closePopover(false);
+            updateSingleDotInPlace('training', iso);
+            updateCardMetrics('training');
+            closePopover();
           });
-          body.appendChild(clearBtn);
 
+          body.appendChild(optsWrap);
+          body.appendChild(inputsWrap);
+          body.appendChild(clearBtn);
           pop.classList.add('open');
-          renderMetricInputs();
+          syncTrainingUI(false);
           return;
         }
 
-        // Sleep or Food Popover
+        /* ------------------------------------------------------------------
+           2. ALCOHOL POPOVER (Built once; bottom panel toggles in place)
+           ------------------------------------------------------------------ */
+        if (card === 'alcohol') {
+          var ae = state.alcohol[iso] || null;
+          var selStatus = ae ? ae.status : null;
+
+          var aOpts = document.createElement('div');
+          aOpts.className = 'popover-options';
+          var aInputs = document.createElement('div');
+          aInputs.className = 'popover-inputs';
+
+          var dryConfirm = document.createElement('div');
+          dryConfirm.className = 'popover-confirm-row';
+          dryConfirm.textContent = '✓ Logged as Dry Day · 0 drinks';
+
+          var drankPanel = document.createElement('div');
+          drankPanel.style.display = 'flex';
+          drankPanel.style.flexDirection = 'column';
+          drankPanel.style.gap = '8px';
+
+          var qd = document.createElement('div');
+          qd.className = 'quick-drinks';
+          var dInput = document.createElement('input');
+          dInput.type = 'number';
+          dInput.min = '0.5';
+          dInput.max = '50';
+          dInput.step = '0.5';
+          dInput.placeholder = 'e.g. 2';
+          dInput.className = 'field-input';
+          dInput.value = (ae && typeof ae.drinks === 'number' && ae.drinks > 0) ? String(ae.drinks) : '';
+
+          var presetBtns = [];
+          var syncPresetHighlight = function () {
+            var n = Number(dInput.value);
+            presetBtns.forEach(function (obj) {
+              obj.btn.classList.toggle('selected', dInput.value.trim() !== '' && isFinite(n) && n === obj.val);
+            });
+          };
+
+          var aClear = document.createElement('button');
+          aClear.type = 'button';
+          aClear.className = 'popover-clear';
+          aClear.textContent = 'Clear';
+          aClear.style.display = ae ? 'block' : 'none';
+
+          var saveAlcoholLive = function () {
+            if (!selStatus) {
+              delete state.alcohol[iso];
+            } else if (selStatus === 'dry') {
+              state.alcohol[iso] = { status: 'dry', drinks: 0 };
+            } else {
+              var tr = dInput.value.trim();
+              if (tr === '') {
+                state.alcohol[iso] = { status: 'drank', drinks: null };
+              } else {
+                var dn = Number(tr);
+                if (isFinite(dn) && dn >= 0) {
+                  if (dn === 0) state.alcohol[iso] = { status: 'dry', drinks: 0 };
+                  else state.alcohol[iso] = { status: 'drank', drinks: Math.round(dn * 2) / 2 };
+                }
+              }
+            }
+            saveToStorage(true);
+            updateSingleDotInPlace('alcohol', iso);
+            updateCardMetrics('alcohol');
+            aClear.style.display = state.alcohol[iso] ? 'block' : 'none';
+          };
+
+          [1, 2, 3, 4, 5].forEach(function (num) {
+            var qb = document.createElement('button');
+            qb.type = 'button';
+            qb.className = 'quick-drink-btn';
+            qb.textContent = String(num);
+            qb.addEventListener('click', function (e) {
+              e.stopPropagation();
+              dInput.value = String(num);
+              saveAlcoholLive();
+              syncPresetHighlight();
+              focusNoScroll(dInput);
+            });
+            presetBtns.push({ val: num, btn: qb });
+            qd.appendChild(qb);
+          });
+
+          var fs = document.createElement('div');
+          fs.className = 'field-stack';
+          var lbl = document.createElement('label');
+          lbl.className = 'field-label';
+          lbl.textContent = 'Number of Drinks';
+          fs.appendChild(lbl);
+          fs.appendChild(dInput);
+
+          drankPanel.appendChild(qd);
+          drankPanel.appendChild(fs);
+
+          aInputs.appendChild(dryConfirm);
+          aInputs.appendChild(drankPanel);
+          aInputs.appendChild(makeDoneButton());
+
+          var dryBtn, drankBtn;
+          var syncAlcoholUI = function (shouldFocus) {
+            dryBtn.classList.toggle('selected', selStatus === 'dry');
+            drankBtn.classList.toggle('selected', selStatus === 'drank');
+            aInputs.classList.toggle('visible', selStatus === 'dry' || selStatus === 'drank');
+            dryConfirm.style.display = selStatus === 'dry' ? 'flex' : 'none';
+            drankPanel.style.display = selStatus === 'drank' ? 'flex' : 'none';
+            syncPresetHighlight();
+            positionPopover();
+            if (shouldFocus && selStatus === 'drank') {
+              focusNoScroll(dInput);
+            }
+          };
+
+          dryBtn = makePopOption('#0E8A7E', "Didn't Drink", selStatus === 'dry', function () {
+            selStatus = 'dry';
+            dInput.value = '';
+            saveAlcoholLive();
+            syncAlcoholUI(false);
+          });
+
+          drankBtn = makePopOption('#C85214', 'Drank', selStatus === 'drank', function () {
+            selStatus = 'drank';
+            saveAlcoholLive();
+            syncAlcoholUI(true);
+          });
+
+          aOpts.appendChild(dryBtn);
+          aOpts.appendChild(drankBtn);
+
+          dInput.addEventListener('input', function () {
+            saveAlcoholLive();
+            syncPresetHighlight();
+          });
+          dInput.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') { ev.preventDefault(); closePopover(); }
+          });
+
+          aClear.addEventListener('click', function (e) {
+            e.stopPropagation();
+            delete state.alcohol[iso];
+            saveToStorage(true);
+            updateSingleDotInPlace('alcohol', iso);
+            updateCardMetrics('alcohol');
+            closePopover();
+          });
+
+          body.appendChild(aOpts);
+          body.appendChild(aInputs);
+          body.appendChild(aClear);
+          pop.classList.add('open');
+          syncAlcoholUI(false);
+          return;
+        }
+
+        /* ------------------------------------------------------------------
+           3. SLEEP & FOOD SCORE POPOVERS (Built once; bottom panel in place)
+           ------------------------------------------------------------------ */
         var cur = state[card][iso] || null;
         var selRange = cur ? cur.range : null;
-        var exactVal = cur && typeof cur.score === 'number' ? String(cur.score) : '';
 
-        var saveScore = function (closeAfter) {
-          var trimmed = exactVal.trim();
-          if (trimmed !== '') {
-            var num = Number(trimmed);
-            var r = scoreToRange(num);
-            if (!r) {
-              if (closeAfter) showToast('Enter a score between 50 and 100');
-              return;
-            }
-            state[card][iso] = { range: r, score: Math.round(num) };
-          } else if (selRange) {
-            state[card][iso] = { range: selRange, score: null };
-          } else {
-            delete state[card][iso];
-          }
-          saveToStorage(true);
-          renderScoreCard(card, buildWindow());
-          if (closeAfter) closePopover(false);
+        var sOpts = document.createElement('div');
+        sOpts.className = 'popover-options';
+        var sInputs = document.createElement('div');
+        sInputs.className = 'popover-inputs';
+
+        var exactInp = document.createElement('input');
+        exactInp.type = 'number';
+        exactInp.min = '50';
+        exactInp.max = '100';
+        exactInp.step = '1';
+        exactInp.placeholder = 'Optional (50–100)';
+        exactInp.className = 'field-input';
+        exactInp.value = (cur && typeof cur.score === 'number') ? String(cur.score) : '';
+
+        var sfs = document.createElement('div');
+        sfs.className = 'field-stack';
+        var sfl = document.createElement('label');
+        sfl.className = 'field-label';
+        sfl.textContent = 'Exact Score (50–100)';
+        sfs.appendChild(sfl);
+        sfs.appendChild(exactInp);
+        sInputs.appendChild(sfs);
+        sInputs.appendChild(makeDoneButton());
+
+        var sClear = document.createElement('button');
+        sClear.type = 'button';
+        sClear.className = 'popover-clear';
+        sClear.textContent = 'Clear';
+        sClear.style.display = cur ? 'block' : 'none';
+
+        var optBtnMap = {};
+        var syncRangeHighlight = function () {
+          Object.keys(optBtnMap).forEach(function (k) {
+            optBtnMap[k].classList.toggle('selected', selRange === k);
+          });
         };
 
-        activePopover.saveFn = saveScore;
-
-        SCORE_TIERS.forEach(function (t) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'popover-opt' + (selRange === t.key ? ' selected' : '');
-          btn.dataset.key = t.key;
-          var sw = document.createElement('span');
-          sw.className = 'swatch';
-          sw.style.background = t.color;
-          btn.appendChild(sw);
-          var span = document.createElement('span');
-          span.textContent = t.label;
-          btn.appendChild(span);
-          btn.addEventListener('click', function () {
-            selRange = t.key;
-            exactVal = '';
-            exactInput.value = '';
-            opts.querySelectorAll('.popover-opt').forEach(function (el) {
-              el.classList.toggle('selected', el.dataset.key === selRange);
-            });
-          });
-          opts.appendChild(btn);
-        });
-
-        var scoreWrap = document.createElement('div');
-        scoreWrap.className = 'popover-inputs';
-        var fs = document.createElement('div');
-        fs.className = 'field-stack';
-        var fl = document.createElement('label');
-        fl.className = 'field-label';
-        fl.textContent = 'Exact Score (50–100)';
-        var exactInput = document.createElement('input');
-        exactInput.type = 'number';
-        exactInput.min = '50';
-        exactInput.max = '100';
-        exactInput.step = '1';
-        exactInput.placeholder = 'Optional';
-        exactInput.className = 'field-input';
-        exactInput.value = exactVal;
-        exactInput.addEventListener('input', function () {
-          exactVal = exactInput.value;
-          var matched = scoreToRange(exactVal);
-          if (matched) {
-            selRange = matched;
-            opts.querySelectorAll('.popover-opt').forEach(function (el) {
-              el.classList.toggle('selected', el.dataset.key === selRange);
-            });
+        var saveScoreLive = function () {
+          var tr = exactInp.value.trim();
+          if (tr !== '') {
+            var num = Number(tr);
+            var r = scoreToRange(num);
+            if (r) {
+              selRange = r;
+              state[card][iso] = { range: r, score: Math.round(num) };
+              saveToStorage(true);
+              updateSingleDotInPlace(card, iso);
+              updateCardMetrics(card);
+              syncRangeHighlight();
+            }
+          } else if (selRange) {
+            state[card][iso] = { range: selRange, score: null };
+            saveToStorage(true);
+            updateSingleDotInPlace(card, iso);
+            updateCardMetrics(card);
+          } else {
+            delete state[card][iso];
+            saveToStorage(true);
+            updateSingleDotInPlace(card, iso);
+            updateCardMetrics(card);
           }
+          sClear.style.display = state[card][iso] ? 'block' : 'none';
+        };
+
+        SCORE_PALETTES[card].forEach(function (t) {
+          var btn = makePopOption(t.color, t.label, selRange === t.key, function () {
+            selRange = t.key;
+            exactInp.value = '';
+            saveScoreLive();
+            syncRangeHighlight();
+            sInputs.classList.add('visible');
+            positionPopover();
+            focusNoScroll(exactInp);
+          });
+          optBtnMap[t.key] = btn;
+          sOpts.appendChild(btn);
         });
-        exactInput.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Enter') { ev.preventDefault(); saveScore(true); }
+
+        exactInp.addEventListener('input', saveScoreLive);
+        exactInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') { ev.preventDefault(); closePopover(); }
         });
 
-        fs.appendChild(fl);
-        fs.appendChild(exactInput);
-        scoreWrap.appendChild(fs);
-
-        var sBtn = document.createElement('button');
-        sBtn.type = 'button';
-        sBtn.className = 'btn btn-primary';
-        sBtn.style.width = '100%';
-        sBtn.textContent = 'Save';
-        sBtn.addEventListener('click', function () { saveScore(true); });
-        scoreWrap.appendChild(sBtn);
-        body.appendChild(scoreWrap);
-
-        var cBtn = document.createElement('button');
-        cBtn.type = 'button';
-        cBtn.className = 'popover-clear';
-        cBtn.textContent = 'Clear';
-        cBtn.addEventListener('click', function () {
+        sClear.addEventListener('click', function (e) {
+          e.stopPropagation();
           delete state[card][iso];
           saveToStorage(true);
-          renderScoreCard(card, buildWindow());
-          closePopover(false);
+          updateSingleDotInPlace(card, iso);
+          updateCardMetrics(card);
+          closePopover();
         });
-        body.appendChild(cBtn);
 
+        body.appendChild(sOpts);
+        body.appendChild(sInputs);
+        body.appendChild(sClear);
+        sInputs.classList.toggle('visible', Boolean(selRange));
         pop.classList.add('open');
-        positionPopover(anchorEl);
+        positionPopover();
       }
 
       /* ======================================================================
-         LOG TODAY MODAL
+         UNIFIED LOG TODAY MODAL
          ====================================================================== */
-      var todayDraft = { training: null, sleepRange: null, foodRange: null };
+      var todayDraft = { training: null, sleepRange: null, foodRange: null, alcoholStatus: null };
 
-      function syncTodayTrainingFields() {
-        var t = todayDraft.training;
-        var showVol = t === 'lifting' || t === 'both';
-        var showSteps = t === 'walking' || t === 'both';
-        document.getElementById('today-training-metrics').style.display = (showVol || showSteps) ? 'grid' : 'none';
-        document.getElementById('today-vol-wrap').style.display = showVol ? 'flex' : 'none';
-        document.getElementById('today-steps-wrap').style.display = showSteps ? 'flex' : 'none';
+      function makeModalPill(swatchBg, text, selected, onClick) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill-btn' + (selected ? ' selected' : '');
+        var sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = swatchBg;
+        b.appendChild(sw);
+        var sp = document.createElement('span'); sp.textContent = text;
+        b.appendChild(sp);
+        b.addEventListener('click', onClick);
+        return b;
       }
 
-      function renderTodayPills() {
-        var tWrap = document.getElementById('today-training-pills');
-        tWrap.innerHTML = '';
-        TRAINING_TYPES.forEach(function (t) {
-          var b = makePillBtn(t.color, t.label, todayDraft.training === t.key, function () {
-            todayDraft.training = todayDraft.training === t.key ? null : t.key;
-            renderTodayPills();
-            syncTodayTrainingFields();
-          });
-          tWrap.appendChild(b);
-        });
-        tWrap.appendChild(makePillBtn('#D2CCC0', 'Clear', todayDraft.training === null, function () {
+      function renderTodayModalControls() {
+        var tWrap = document.getElementById('today-training-pills'); tWrap.innerHTML = '';
+        tWrap.appendChild(makeModalPill('#D2CCC0', 'None', todayDraft.training === null, function () {
           todayDraft.training = null;
           document.getElementById('today-vol-input').value = '';
           document.getElementById('today-steps-input').value = '';
-          renderTodayPills();
-          syncTodayTrainingFields();
+          renderTodayModalControls();
         }));
-
-        var sWrap = document.getElementById('today-sleep-pills');
-        sWrap.innerHTML = '';
-        SCORE_TIERS.forEach(function (t) {
-          sWrap.appendChild(makePillBtn(t.color, t.label, todayDraft.sleepRange === t.key, function () {
-            todayDraft.sleepRange = t.key;
-            document.getElementById('today-sleep-exact').value = '';
-            renderTodayPills();
+        TRAINING_TYPES.forEach(function (t) {
+          tWrap.appendChild(makeModalPill(t.color, t.label, todayDraft.training === t.key, function () {
+            todayDraft.training = t.key;
+            renderTodayModalControls();
           }));
         });
-        sWrap.appendChild(makePillBtn('#D2CCC0', 'Clear', todayDraft.sleepRange === null, function () {
-          todayDraft.sleepRange = null;
-          document.getElementById('today-sleep-exact').value = '';
-          renderTodayPills();
-        }));
+        var sv = todayDraft.training === 'lifting' || todayDraft.training === 'both';
+        var ss = todayDraft.training === 'walking' || todayDraft.training === 'both';
+        document.getElementById('today-training-metrics').style.display = (sv || ss) ? 'grid' : 'none';
+        document.getElementById('today-vol-wrap').style.display = sv ? 'flex' : 'none';
+        document.getElementById('today-steps-wrap').style.display = ss ? 'flex' : 'none';
 
-        var fWrap = document.getElementById('today-food-pills');
-        fWrap.innerHTML = '';
-        SCORE_TIERS.forEach(function (t) {
-          fWrap.appendChild(makePillBtn(t.color, t.label, todayDraft.foodRange === t.key, function () {
-            todayDraft.foodRange = t.key;
-            document.getElementById('today-food-exact').value = '';
-            renderTodayPills();
+        var sWrap = document.getElementById('today-sleep-pills'); sWrap.innerHTML = '';
+        SCORE_PALETTES.sleep.forEach(function (t) {
+          sWrap.appendChild(makeModalPill(t.color, t.label, todayDraft.sleepRange === t.key, function () {
+            todayDraft.sleepRange = t.key; document.getElementById('today-sleep-exact').value = ''; renderTodayModalControls();
           }));
         });
-        fWrap.appendChild(makePillBtn('#D2CCC0', 'Clear', todayDraft.foodRange === null, function () {
-          todayDraft.foodRange = null;
-          document.getElementById('today-food-exact').value = '';
-          renderTodayPills();
+        sWrap.appendChild(makeModalPill('#D2CCC0', 'Clear', todayDraft.sleepRange === null, function () {
+          todayDraft.sleepRange = null; document.getElementById('today-sleep-exact').value = ''; renderTodayModalControls();
         }));
-      }
 
-      function makePillBtn(swatchColor, text, isSelected, onClick) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'pill-btn' + (isSelected ? ' selected' : '');
-        var sw = document.createElement('span');
-        sw.className = 'swatch';
-        sw.style.background = swatchColor;
-        btn.appendChild(sw);
-        var sp = document.createElement('span');
-        sp.textContent = text;
-        btn.appendChild(sp);
-        btn.addEventListener('click', onClick);
-        return btn;
+        var fWrap = document.getElementById('today-food-pills'); fWrap.innerHTML = '';
+        SCORE_PALETTES.food.forEach(function (t) {
+          fWrap.appendChild(makeModalPill(t.color, t.label, todayDraft.foodRange === t.key, function () {
+            todayDraft.foodRange = t.key; document.getElementById('today-food-exact').value = ''; renderTodayModalControls();
+          }));
+        });
+        fWrap.appendChild(makeModalPill('#D2CCC0', 'Clear', todayDraft.foodRange === null, function () {
+          todayDraft.foodRange = null; document.getElementById('today-food-exact').value = ''; renderTodayModalControls();
+        }));
+
+        var aWrap = document.getElementById('today-alcohol-pills'); aWrap.innerHTML = '';
+        aWrap.appendChild(makeModalPill('#0E8A7E', "Didn't Drink", todayDraft.alcoholStatus === 'dry', function () {
+          todayDraft.alcoholStatus = 'dry'; document.getElementById('today-drinks-input').value = ''; renderTodayModalControls();
+        }));
+        aWrap.appendChild(makeModalPill('#C85214', 'Drank', todayDraft.alcoholStatus === 'drank', function () {
+          todayDraft.alcoholStatus = 'drank'; renderTodayModalControls();
+        }));
+        aWrap.appendChild(makeModalPill('#D2CCC0', 'Clear', todayDraft.alcoholStatus === null, function () {
+          todayDraft.alcoholStatus = null; document.getElementById('today-drinks-input').value = ''; renderTodayModalControls();
+        }));
+
+        var det = document.getElementById('today-alcohol-details');
+        det.style.display = todayDraft.alcoholStatus === 'drank' ? 'block' : 'none';
+        var qd = document.getElementById('today-quick-drinks'); qd.innerHTML = '';
+        var curDrinks = document.getElementById('today-drinks-input').value;
+        [1, 2, 3, 4, 5].forEach(function (num) {
+          var qb = document.createElement('button');
+          qb.type = 'button';
+          qb.className = 'quick-drink-btn' + (curDrinks.trim() !== '' && Number(curDrinks) === num ? ' selected' : '');
+          qb.textContent = String(num);
+          qb.addEventListener('click', function () {
+            document.getElementById('today-drinks-input').value = String(num);
+            renderTodayModalControls();
+          });
+          qd.appendChild(qb);
+        });
       }
 
       function loadDateIntoTodayModal(iso) {
         document.getElementById('today-date-input').value = iso;
+
         var t = state.training[iso] || null;
         todayDraft.training = t ? t.type : null;
         document.getElementById('today-vol-input').value = (t && typeof t.volumeKg === 'number') ? String(t.volumeKg) : '';
@@ -2262,90 +2778,93 @@
         todayDraft.foodRange = f ? f.range : null;
         document.getElementById('today-food-exact').value = (f && typeof f.score === 'number') ? String(f.score) : '';
 
-        renderTodayPills();
-        syncTodayTrainingFields();
+        var a = state.alcohol[iso] || null;
+        todayDraft.alcoholStatus = a ? a.status : null;
+        document.getElementById('today-drinks-input').value = (a && typeof a.drinks === 'number' && a.drinks > 0) ? String(a.drinks) : '';
+
+        renderTodayModalControls();
       }
 
       function getDefaultModalDate() {
         var today = getTodayISO();
         var endISO = formatLocalISO(addDaysLocal(parseLocalISO(state.startDate), 364));
-        if (today >= state.startDate && today <= endISO) return today;
-        return state.startDate;
+        return (today >= state.startDate && today <= endISO) ? today : state.startDate;
       }
 
       /* ======================================================================
-         WIRE ALL EVENTS
+         GLOBAL EVENT BINDINGS
          ====================================================================== */
       function bindEvents() {
-        // Delegated tooltip hover
-        document.addEventListener('mouseover', function (e) {
-          var dot = e.target.closest ? e.target.closest('.dot') : null;
-          if (dot) showTooltipForDot(dot);
-        });
-        document.addEventListener('mouseout', function (e) {
-          var dot = e.target.closest ? e.target.closest('.dot') : null;
-          if (dot) hideTooltip();
-        });
+        var pop = document.getElementById('popover');
 
-        // Delegated dot click + outside click auto-save
+        // Stop propagation inside popover so clicking options/inputs NEVER closes it
+        pop.addEventListener('click', function (e) { e.stopPropagation(); });
+        pop.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+
         document.addEventListener('click', function (e) {
-          var dot = e.target.closest ? e.target.closest('.dot') : null;
-          if (dot) {
-            e.stopPropagation();
-            if (activePopover) closePopover(true);
-            openPopover(dot.dataset.card, dot.dataset.iso, dot);
-            return;
-          }
-          var pop = document.getElementById('popover');
           if (activePopover && !pop.contains(e.target)) {
-            closePopover(true);
+            closePopover();
           }
         });
 
-        document.getElementById('popover-close').addEventListener('click', function () {
-          closePopover(true);
+        document.getElementById('popover-close').addEventListener('click', function (e) {
+          e.stopPropagation();
+          closePopover();
         });
 
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
-            closePopover(false);
+            closePopover();
             document.getElementById('modal-today').classList.remove('open');
             document.getElementById('modal-clear').classList.remove('open');
           }
         });
 
-        // Start date change
+        window.addEventListener('resize', function () {
+          if (activePopover) positionPopover();
+        });
+
+        window.addEventListener('scroll', function () {
+          if (activePopover) positionPopover();
+        }, { passive: true });
+
         document.getElementById('start-date-input').addEventListener('change', function (e) {
-          var val = e.target.value;
-          if (isValidISO(val)) {
-            state.startDate = val;
+          if (isValidISO(e.target.value)) {
+            closePopover();
+            state.startDate = e.target.value;
             saveToStorage(true);
             renderAll();
-            showToast('Start date updated to ' + val);
+            showToast('Start date updated to ' + e.target.value);
           }
         });
 
-        // Log Today modal
         document.getElementById('btn-log-today').addEventListener('click', function () {
-          closePopover(true);
+          closePopover();
           loadDateIntoTodayModal(getDefaultModalDate());
           document.getElementById('modal-today').classList.add('open');
         });
 
         document.getElementById('today-date-input').addEventListener('change', function (e) {
-          if (isValidISO(e.target.value)) {
-            loadDateIntoTodayModal(e.target.value);
-          }
+          if (isValidISO(e.target.value)) loadDateIntoTodayModal(e.target.value);
         });
 
         document.getElementById('today-sleep-exact').addEventListener('input', function (e) {
           var r = scoreToRange(e.target.value);
-          if (r) { todayDraft.sleepRange = r; renderTodayPills(); }
+          if (r) { todayDraft.sleepRange = r; renderTodayModalControls(); }
         });
 
         document.getElementById('today-food-exact').addEventListener('input', function (e) {
           var r = scoreToRange(e.target.value);
-          if (r) { todayDraft.foodRange = r; renderTodayPills(); }
+          if (r) { todayDraft.foodRange = r; renderTodayModalControls(); }
+        });
+
+        document.getElementById('today-drinks-input').addEventListener('input', function (e) {
+          var v = e.target.value.trim();
+          var n = Number(v);
+          if (v !== '' && isFinite(n)) {
+            todayDraft.alcoholStatus = n === 0 ? 'dry' : 'drank';
+            renderTodayModalControls();
+          }
         });
 
         document.getElementById('today-cancel').addEventListener('click', function () {
@@ -2353,50 +2872,63 @@
         });
 
         document.getElementById('today-save').addEventListener('click', function () {
-          var targetISO = document.getElementById('today-date-input').value;
-          if (!isValidISO(targetISO)) {
-            showToast('Please select a valid date');
-            return;
-          }
+          var iso = document.getElementById('today-date-input').value;
+          if (!isValidISO(iso)) { showToast('Select a valid date'); return; }
 
           if (todayDraft.training) {
-            var v = parseOptionalNum(document.getElementById('today-vol-input').value, false);
-            var st = parseOptionalNum(document.getElementById('today-steps-input').value, true);
-            state.training[targetISO] = {
+            state.training[iso] = {
               type: todayDraft.training,
-              volumeKg: (todayDraft.training === 'lifting' || todayDraft.training === 'both') ? v : null,
-              steps: (todayDraft.training === 'walking' || todayDraft.training === 'both') ? st : null
+              volumeKg: (todayDraft.training === 'lifting' || todayDraft.training === 'both') ? parseOptionalNum(document.getElementById('today-vol-input').value, false) : null,
+              steps: (todayDraft.training === 'walking' || todayDraft.training === 'both') ? parseOptionalNum(document.getElementById('today-steps-input').value, true) : null
             };
           } else {
-            delete state.training[targetISO];
+            delete state.training[iso];
           }
 
           var sRaw = document.getElementById('today-sleep-exact').value.trim();
           if (sRaw !== '') {
             var sr = scoreToRange(sRaw);
             if (!sr) { showToast('Sleep score must be 50–100'); return; }
-            state.sleep[targetISO] = { range: sr, score: Math.round(Number(sRaw)) };
+            state.sleep[iso] = { range: sr, score: Math.round(Number(sRaw)) };
           } else if (todayDraft.sleepRange) {
-            state.sleep[targetISO] = { range: todayDraft.sleepRange, score: null };
+            state.sleep[iso] = { range: todayDraft.sleepRange, score: null };
           } else {
-            delete state.sleep[targetISO];
+            delete state.sleep[iso];
           }
 
           var fRaw = document.getElementById('today-food-exact').value.trim();
           if (fRaw !== '') {
             var fr = scoreToRange(fRaw);
             if (!fr) { showToast('Food score must be 50–100'); return; }
-            state.food[targetISO] = { range: fr, score: Math.round(Number(fRaw)) };
+            state.food[iso] = { range: fr, score: Math.round(Number(fRaw)) };
           } else if (todayDraft.foodRange) {
-            state.food[targetISO] = { range: todayDraft.foodRange, score: null };
+            state.food[iso] = { range: todayDraft.foodRange, score: null };
           } else {
-            delete state.food[targetISO];
+            delete state.food[iso];
+          }
+
+          if (todayDraft.alcoholStatus === 'dry') {
+            state.alcohol[iso] = { status: 'dry', drinks: 0 };
+          } else if (todayDraft.alcoholStatus === 'drank') {
+            var dRaw = document.getElementById('today-drinks-input').value.trim();
+            if (dRaw === '') {
+              state.alcohol[iso] = { status: 'drank', drinks: null };
+            } else {
+              var dn = Number(dRaw);
+              if (!isFinite(dn) || dn < 0) { showToast('Enter a valid drink count'); return; }
+              state.alcohol[iso] = dn === 0 ? { status: 'dry', drinks: 0 } : { status: 'drank', drinks: Math.round(dn * 2) / 2 };
+            }
+          } else {
+            delete state.alcohol[iso];
           }
 
           saveToStorage(true);
-          renderAll();
+          ['training', 'sleep', 'food', 'alcohol'].forEach(function (c) {
+            updateSingleDotInPlace(c, iso);
+            updateCardMetrics(c);
+          });
           document.getElementById('modal-today').classList.remove('open');
-          showToast('Saved entry for ' + targetISO);
+          showToast('Saved entry for ' + iso);
         });
 
         // Export JSON
@@ -2404,23 +2936,21 @@
           try {
             var payload = {
               version: 3,
+              updatedAt: new Date().toISOString(),
               startDate: state.startDate,
-              updatedAt: Date.now(),
               training: state.training,
               sleep: state.sleep,
-              food: state.food
+              food: state.food,
+              alcohol: state.alcohol
             };
             var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
-            a.href = url;
-            a.download = 'workouts.json';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
+            a.href = url; a.download = 'workouts.json';
+            document.body.appendChild(a); a.click(); a.remove();
             URL.revokeObjectURL(url);
             showToast('Exported workouts.json');
-          } catch (err) {
+          } catch (e) {
             showToast('Export failed');
           }
         });
@@ -2438,8 +2968,8 @@
           var reader = new FileReader();
           reader.onload = function () {
             try {
-              var parsed = JSON.parse(String(reader.result));
-              state = normalizeState(parsed);
+              closePopover();
+              state = normalizeState(JSON.parse(String(reader.result)));
               saveToStorage(true);
               renderAll();
               showToast('Imported workouts.json');
@@ -2447,37 +2977,24 @@
               showToast('Invalid JSON file');
             }
           };
-          reader.onerror = function () {
-            showToast('Could not read file');
-          };
           reader.readAsText(file);
         });
 
         // Clear Data modal
         document.getElementById('btn-clear-data').addEventListener('click', function () {
-          closePopover(true);
+          closePopover();
           document.getElementById('modal-clear').classList.add('open');
         });
-
         document.getElementById('clear-cancel').addEventListener('click', function () {
           document.getElementById('modal-clear').classList.remove('open');
         });
-
         document.querySelectorAll('[data-clear]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var target = btn.dataset.clear;
-            if (target === 'training' || target === 'all') {
-              state.training = {};
-              activeFilters.training = null;
-            }
-            if (target === 'sleep' || target === 'all') {
-              state.sleep = {};
-              activeFilters.sleep = null;
-            }
-            if (target === 'food' || target === 'all') {
-              state.food = {};
-              activeFilters.food = null;
-            }
+            if (target === 'training' || target === 'all') { state.training = {}; activeFilters.training = null; }
+            if (target === 'sleep' || target === 'all') { state.sleep = {}; activeFilters.sleep = null; }
+            if (target === 'food' || target === 'all') { state.food = {}; activeFilters.food = null; }
+            if (target === 'alcohol' || target === 'all') { state.alcohol = {}; activeFilters.alcohol = null; }
             saveToStorage(true);
             renderAll();
             document.getElementById('modal-clear').classList.remove('open');
@@ -2487,21 +3004,19 @@
 
         ['modal-today', 'modal-clear'].forEach(function (id) {
           document.getElementById(id).addEventListener('click', function (e) {
-            if (e.target.id === id) {
-              e.target.classList.remove('open');
-            }
+            if (e.target.id === id) e.target.classList.remove('open');
           });
         });
       }
 
       /* ======================================================================
-         INIT
+         INITIALIZE (SYNCHRONOUS RENDER FIRST, THEN OPTIONAL REMOTE SYNC)
          ====================================================================== */
       function init() {
         loadFromStorage();
         bindEvents();
         renderAll();
-        tryRemoteSync();
+        tryFetchRemoteJson();
       }
 
       if (document.readyState === 'loading') {
