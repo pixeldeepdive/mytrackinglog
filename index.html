@@ -8,45 +8,37 @@
   <!-- Editorial Typography: Inter & JetBrains Mono with crisp system fallbacks -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <style>
-    /* =========================================================
-       DESIGN TOKENS & RESET
-       ========================================================= */
+    /* ======================================================================
+       SWISS-EDITORIAL CREAM PAPER DESIGN TOKENS
+       ====================================================================== */
     :root {
       --page-bg: #F6F2EA;
       --card-bg: #FAF7F0;
-      --card-border: #E4DFD4;
+      --card-border: #E2DDD2;
       --ink-primary: #141A24;
-      --ink-secondary: #2A3241;
-      --ink-muted: #646B78;
-      --rule-dark: #141A24;
-      --unlogged: #D5D1C8;
+      --ink-muted: #5C6370;
+      --unlogged: #D2CCC0;
 
       /* Card 1: Training */
       --train-lifting: #1F54E7;
       --train-walking: #DC2626;
 
-      /* Card 2: Sleep Score */
-      --sleep-50: #DC2626;
-      --sleep-60: #F97316;
-      --sleep-70: #EAB308;
-      --sleep-80: #10B981;
-      --sleep-90: #2563EB;
-
-      /* Card 3: Food Score */
-      --food-50: #BE123C;
-      --food-60: #EA580C;
-      --food-70: #CA8A04;
-      --food-80: #16A34A;
-      --food-90: #0F766E;
+      /* Cards 2 & 3: 5-Tier Score Scale */
+      --tier-50: #C0392B;
+      --tier-60: #E67E22;
+      --tier-70: #D4AC0D;
+      --tier-80: #2E86C1;
+      --tier-90: #1E8449;
 
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-      --dot-size: 13.5px;
+      --dot-size: 13px;
       --dot-gap: 4px;
+      --col-pitch: 17px; /* 13px dot + 4px gap */
     }
 
     *, *::before, *::after {
@@ -65,16 +57,35 @@
     }
 
     body {
-      padding: 28px 18px 64px;
+      padding: 20px 14px 72px;
     }
 
     button, input {
       font-family: inherit;
     }
 
-    /* =========================================================
-       LAYOUT CONTAINERS
-       ========================================================= */
+    /* Runtime error banner (hidden unless a runtime error occurs) */
+    .error-banner {
+      display: none;
+      max-width: 1060px;
+      margin: 0 auto 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #FEF2F2;
+      border: 1px solid #FCA5A5;
+      color: #991B1B;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    /* ======================================================================
+       APP SHELL & STICKY CONTROL BAR
+       ====================================================================== */
     .app-shell {
       max-width: 1060px;
       margin: 0 auto;
@@ -83,57 +94,52 @@
       gap: 24px;
     }
 
-    .cards-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 32px;
-    }
-
-    /* =========================================================
-       TOP UTILITY TOOLBAR
-       ========================================================= */
-    .utility-bar {
+    .control-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 50;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 12px 18px;
+      border-radius: 8px;
+      padding: 10px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 4px 16px -8px rgba(20, 26, 36, 0.08);
+      gap: 10px;
+      box-shadow: 0 8px 24px -14px rgba(20, 26, 36, 0.16);
     }
 
-    .utility-group {
+    .control-group {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
 
-    .utility-label {
+    .control-label {
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
       color: var(--ink-muted);
     }
 
     .date-input {
       background: #FFFFFF;
-      border: 1px solid #D8D2C5;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12.5px;
+      border: 1px solid #CFC9BC;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
       font-weight: 600;
       color: var(--ink-primary);
       cursor: pointer;
     }
 
     .date-input:focus {
-      outline: 2px solid var(--train-lifting);
+      outline: 2px solid var(--ink-primary);
       outline-offset: 1px;
     }
 
@@ -142,20 +148,20 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 13px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      border: 1px solid #D8D2C5;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid #CFC9BC;
       background: #FFFFFF;
       color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
     }
 
     .btn:hover {
-      background: #F1ECE1;
-      border-color: #B9B1A0;
+      background: #EFEADF;
+      border-color: #B6AFA0;
     }
 
     .btn:active {
@@ -182,16 +188,22 @@
       border-color: #FCA5A5;
     }
 
-    /* =========================================================
-       SWISS-EDITORIAL POSTER CARD
-       ========================================================= */
+    /* ======================================================================
+       POSTER CARDS
+       ====================================================================== */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
     .poster-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 40px 44px;
+      border-radius: 8px;
+      padding: 32px 36px;
       box-shadow:
-        0 18px 40px -24px rgba(20, 26, 36, 0.14),
+        0 14px 32px -22px rgba(20, 26, 36, 0.18),
         0 2px 6px rgba(20, 26, 36, 0.04);
     }
 
@@ -201,8 +213,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding-bottom: 16px;
-      border-bottom: 2px solid var(--rule-dark);
+      padding-bottom: 14px;
+      border-bottom: 1.5px solid var(--ink-primary);
     }
 
     .brand-lockup {
@@ -211,10 +223,26 @@
       gap: 12px;
     }
 
+    .accent-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .accent-bar {
+      width: 6px;
+      height: 18px;
+      border-radius: 1px;
+      transform: skewX(-18deg);
+      display: block;
+    }
+
     .card-title {
       font-family: var(--font-mono);
+      font-size: 13.5px;
       font-weight: 700;
-      font-size: 14px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--ink-primary);
@@ -222,46 +250,121 @@
 
     .card-date-range {
       font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* Hero Row */
+    .hero-row {
+      padding: 24px 0 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 24px;
+    }
+
+    .hero-left {
+      min-width: 0;
+      flex: 1 1 320px;
+    }
+
+    .hero-headline {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.04;
+      color: var(--ink-primary);
+    }
+
+    .hero-headline .blue {
+      color: var(--train-lifting);
+    }
+
+    .hero-subtitle {
+      margin: 8px 0 0;
+      font-size: clamp(14.5px, 1.8vw, 17.5px);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink-muted);
+    }
+
+    .hero-kpis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .kpi-box {
+      background: #FFFFFF;
+      border: 1px solid #DFD9CC;
+      border-radius: 6px;
+      padding: 12px 16px;
+      min-width: 152px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .kpi-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10px;
       font-weight: 700;
-      font-size: 12.5px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--ink-muted);
     }
 
-    /* Hero Stats */
-    .hero-block {
-      padding: 28px 0 26px;
-    }
-
-    .hero-headline {
-      margin: 0;
-      font-size: clamp(38px, 6vw, 68px);
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      line-height: 1.02;
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: clamp(20px, 2.4vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
       color: var(--ink-primary);
     }
 
-    .hero-subtitle {
-      margin: 10px 0 0;
-      font-size: clamp(16px, 2.1vw, 20px);
+    .kpi-suffix {
+      font-size: 12.5px;
       font-weight: 600;
-      letter-spacing: -0.015em;
-      color: var(--ink-secondary);
+      color: var(--ink-muted);
+      margin-left: 4px;
     }
 
-    .hero-breakdown {
-      margin-left: 8px;
+    .kpi-sub {
       font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: 10.5px;
+      font-weight: 500;
       color: var(--ink-muted);
     }
 
-    /* =========================================================
-       7 x 53 DOT MATRIX GRID
-       ========================================================= */
+    .filter-pill {
+      display: none;
+      margin-top: 6px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: #EFEADF;
+      border: 1px solid #D5CEC0;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      width: fit-content;
+    }
+
+    .filter-pill.visible {
+      display: inline-block;
+    }
+
+    /* ======================================================================
+       HEATMAP GRID (EXPLICIT NON-COLLAPSING 13PX DOTS)
+       ====================================================================== */
     .heatmap-scroll {
       overflow-x: auto;
       padding: 4px 0 10px;
@@ -271,10 +374,12 @@
     .heatmap-scroll::-webkit-scrollbar {
       height: 6px;
     }
+
     .heatmap-scroll::-webkit-scrollbar-track {
-      background: rgba(20, 26, 36, 0.06);
+      background: rgba(20, 26, 36, 0.05);
       border-radius: 999px;
     }
+
     .heatmap-scroll::-webkit-scrollbar-thumb {
       background: rgba(20, 26, 36, 0.22);
       border-radius: 999px;
@@ -285,179 +390,188 @@
       min-width: max-content;
     }
 
-    .month-row-wrap {
-      display: flex;
-      align-items: flex-end;
-      margin-bottom: 8px;
+    .months-row {
+      position: relative;
+      height: 18px;
+      margin-left: 22px;
+      margin-bottom: 4px;
     }
 
-    .weekday-spacer {
-      width: 26px;
-      flex-shrink: 0;
-    }
-
-    .month-labels {
-      display: grid;
-      gap: var(--dot-gap);
+    .month-label {
+      position: absolute;
+      top: 0;
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.04em;
       color: var(--ink-muted);
+      white-space: nowrap;
+      line-height: 1;
       user-select: none;
     }
 
-    .month-label-cell {
-      white-space: nowrap;
-      overflow: visible;
-      line-height: 1;
-    }
-
-    .grid-body {
+    .grid-wrap {
       display: flex;
       align-items: flex-start;
     }
 
-    .weekday-labels {
-      width: 26px;
+    .weekday-col {
+      width: 22px;
       flex-shrink: 0;
       display: grid;
-      grid-template-rows: repeat(7, var(--dot-size));
-      gap: var(--dot-gap);
+      grid-template-rows: repeat(7, 13px);
+      gap: 4px;
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--ink-muted);
       user-select: none;
     }
 
-    .weekday-labels span {
+    .weekday-col span {
       display: flex;
       align-items: center;
-      height: var(--dot-size);
+      height: 13px;
+      line-height: 1;
     }
 
-    .heatmap-grid {
+    .dot-grid {
       display: grid;
-      grid-template-rows: repeat(7, var(--dot-size));
-      gap: var(--dot-gap);
+      grid-template-rows: repeat(7, 13px);
+      grid-auto-flow: column;
+      grid-auto-columns: 13px;
+      gap: 4px;
     }
 
-    .day-dot {
-      width: var(--dot-size);
-      height: var(--dot-size);
-      border-radius: 9999px;
-      border: none;
+    /* Guaranteed visible non-collapsing dot button */
+    .dot {
+      width: 13px;
+      height: 13px;
+      min-width: 13px;
+      min-height: 13px;
+      border-radius: 50%;
+      display: block;
       padding: 0;
+      margin: 0;
+      border: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      box-sizing: border-box;
       cursor: pointer;
-      background: var(--unlogged);
-      transition: transform 0.12s ease, opacity 0.16s ease, box-shadow 0.12s ease;
+      background-color: #D2CCC0;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .dot:hover {
+      transform: scale(1.3);
+      box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 3.5px rgba(20, 26, 36, 0.35);
+      z-index: 5;
       position: relative;
     }
 
-    .day-dot:hover {
-      transform: scale(1.32);
-      box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 3.5px rgba(20, 26, 36, 0.35);
-      z-index: 10;
-    }
-
-    .day-dot:focus-visible {
+    .dot:focus-visible {
       outline: 2px solid var(--ink-primary);
       outline-offset: 2px;
-      z-index: 10;
+      z-index: 5;
+      position: relative;
     }
 
-    .day-dot.is-today {
-      box-shadow: 0 0 0 1.8px var(--card-bg), 0 0 0 3.4px var(--ink-primary);
-      z-index: 4;
+    .dot.is-today {
+      box-shadow: 0 0 0 1.5px var(--card-bg), 0 0 0 3px var(--ink-primary);
+      z-index: 3;
+      position: relative;
     }
 
-    .day-dot.dimmed {
+    .dot.dimmed {
       opacity: 0.16;
     }
 
-    /* Dot Color Classes */
-    .dot-unlogged     { background: var(--unlogged); }
-    .dot-lifting      { background: var(--train-lifting); }
-    .dot-walking      { background: var(--train-walking); }
-    .dot-both         { background: linear-gradient(90deg, #1F54E7 50%, #DC2626 50%); }
+    .dot-placeholder {
+      width: 13px;
+      height: 13px;
+      visibility: hidden;
+      pointer-events: none;
+    }
 
-    .dot-sleep-50-60  { background: var(--sleep-50); }
-    .dot-sleep-60-70  { background: var(--sleep-60); }
-    .dot-sleep-70-80  { background: var(--sleep-70); }
-    .dot-sleep-80-90  { background: var(--sleep-80); }
-    .dot-sleep-90-100 { background: var(--sleep-90); }
+    /* Training dot colors */
+    .dot-lifting {
+      background-color: var(--train-lifting);
+    }
 
-    .dot-food-50-60   { background: var(--food-50); }
-    .dot-food-60-70   { background: var(--food-60); }
-    .dot-food-70-80   { background: var(--food-70); }
-    .dot-food-80-90   { background: var(--food-80); }
-    .dot-food-90-100  { background: var(--food-90); }
+    .dot-walking {
+      background-color: var(--train-walking);
+    }
 
-    /* =========================================================
-       BOTTOM LEGEND BAR
-       ========================================================= */
-    .card-footer {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 2px solid var(--rule-dark);
+    .dot-both {
+      background: linear-gradient(90deg, #1F54E7 50%, #DC2626 50%);
+    }
+
+    /* ======================================================================
+       LEGEND ROW
+       ====================================================================== */
+    .card-legend {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1.5px solid var(--ink-primary);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px 14px;
+      gap: 6px 12px;
     }
 
-    .legend-item {
+    .legend-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 8px;
       padding: 5px 9px;
-      font-size: 13.5px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 13px;
       font-weight: 700;
       color: var(--ink-primary);
       cursor: pointer;
-      transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color 0.12s ease, border-color 0.12s ease, opacity 0.15s ease;
     }
 
-    .legend-item:hover {
+    .legend-btn:hover {
       background: rgba(20, 26, 36, 0.05);
     }
 
-    .legend-item.active {
+    .legend-btn.active {
       background: rgba(20, 26, 36, 0.08);
-      border-color: rgba(20, 26, 36, 0.28);
+      border-color: rgba(20, 26, 36, 0.3);
     }
 
-    .legend-item.inactive {
+    .legend-btn.inactive {
       opacity: 0.4;
     }
 
     .swatch {
-      width: 13px;
-      height: 13px;
-      border-radius: 9999px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
       display: inline-block;
       flex-shrink: 0;
     }
 
-    /* =========================================================
-       FLOATING TOOLTIP
-       ========================================================= */
+    /* ======================================================================
+       TOOLTIP
+       ====================================================================== */
     .tooltip {
       position: fixed;
       z-index: 900;
       pointer-events: none;
       background: var(--ink-primary);
       color: #FAF7F0;
-      padding: 7px 11px;
-      border-radius: 8px;
+      padding: 8px 11px;
+      border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
-      box-shadow: 0 10px 24px -6px rgba(20, 26, 36, 0.35);
+      line-height: 1.4;
+      box-shadow: 0 10px 24px -6px rgba(20, 26, 36, 0.36);
       white-space: nowrap;
       opacity: 0;
       transition: opacity 0.08s ease;
@@ -467,18 +581,32 @@
       opacity: 1;
     }
 
-    /* =========================================================
-       FLOATING DOT POPOVER
-       ========================================================= */
+    .tooltip-date {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #B4BAC6;
+      margin-bottom: 2px;
+    }
+
+    .tooltip-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* ======================================================================
+       FLOATING POPOVER
+       ====================================================================== */
     .popover {
       position: fixed;
       z-index: 1000;
-      width: 256px;
+      width: 262px;
       background: #FFFFFF;
-      border: 1px solid #DDD6C8;
-      border-radius: 14px;
+      border: 1px solid #D5CEC0;
+      border-radius: 8px;
       padding: 14px;
-      box-shadow: 0 20px 44px -12px rgba(20, 26, 36, 0.26);
+      box-shadow: 0 20px 44px -12px rgba(20, 26, 36, 0.28);
       display: none;
     }
 
@@ -490,9 +618,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
       padding-bottom: 8px;
-      border-bottom: 1px solid #ECE7DC;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #EAE4D8;
     }
 
     .popover-date {
@@ -504,17 +632,17 @@
 
     .popover-close {
       background: transparent;
-      border: none;
-      font-size: 16px;
+      border: 0;
+      font-size: 18px;
       line-height: 1;
       color: var(--ink-muted);
       cursor: pointer;
       padding: 2px 6px;
-      border-radius: 6px;
+      border-radius: 4px;
     }
 
     .popover-close:hover {
-      background: #F1ECE1;
+      background: #EFEADF;
       color: var(--ink-primary);
     }
 
@@ -524,64 +652,80 @@
       gap: 6px;
     }
 
-    .popover-opt-btn {
+    .popover-opt {
       display: flex;
       align-items: center;
       gap: 9px;
       width: 100%;
       padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid #E4DFD4;
+      border-radius: 6px;
+      border: 1px solid #E2DDD2;
       background: #FAF7F0;
       font-size: 13px;
       font-weight: 600;
       color: var(--ink-primary);
       cursor: pointer;
       text-align: left;
-      transition: background-color 0.12s ease, border-color 0.12s ease;
     }
 
-    .popover-opt-btn:hover {
-      background: #EFE9DD;
-      border-color: #C7BFA9;
+    .popover-opt:hover {
+      background: #EFEADF;
+      border-color: #C7BFAF;
     }
 
-    .popover-opt-btn.selected {
+    .popover-opt.selected {
       background: var(--ink-primary);
       border-color: var(--ink-primary);
       color: #FAF7F0;
     }
 
-    .popover-score-row {
+    .popover-inputs {
       margin-top: 10px;
       padding-top: 10px;
-      border-top: 1px solid #ECE7DC;
+      border-top: 1px solid #EAE4D8;
       display: flex;
-      gap: 6px;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .popover-score-input {
-      flex: 1;
-      min-width: 0;
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .field-input {
+      width: 100%;
       padding: 7px 9px;
-      border: 1px solid #D8D2C5;
-      border-radius: 8px;
+      border: 1px solid #CFC9BC;
+      border-radius: 6px;
+      font-family: var(--font-mono);
       font-size: 12.5px;
       font-weight: 600;
       color: var(--ink-primary);
+      background: #FFFFFF;
     }
 
-    .popover-score-input:focus {
+    .field-input:focus {
       outline: 2px solid var(--ink-primary);
       outline-offset: 1px;
     }
 
-    .popover-clear-btn {
+    .popover-clear {
       margin-top: 8px;
       width: 100%;
       padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid #E4DFD4;
+      border-radius: 6px;
+      border: 1px solid #E2DDD2;
       background: transparent;
       font-size: 12px;
       font-weight: 600;
@@ -589,20 +733,20 @@
       cursor: pointer;
     }
 
-    .popover-clear-btn:hover {
+    .popover-clear:hover {
       background: #FEF2F2;
       border-color: #FCA5A5;
     }
 
-    /* =========================================================
-       MODALS (LOG TODAY & CLEAR DATA)
-       ========================================================= */
+    /* ======================================================================
+       MODALS
+       ====================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 1100;
       background: rgba(20, 26, 36, 0.48);
-      backdrop-filter: blur(3px);
+      backdrop-filter: blur(2px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -615,57 +759,50 @@
 
     .modal-box {
       width: 100%;
-      max-width: 450px;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 24px;
+      border-radius: 8px;
+      padding: 22px;
       box-shadow: 0 24px 56px -16px rgba(20, 26, 36, 0.35);
     }
 
     .modal-title {
-      margin: 0 0 4px;
-      font-size: 18px;
+      margin: 0 0 6px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--ink-primary);
     }
 
     .modal-subtitle {
-      margin: 0 0 18px;
+      margin: 0 0 16px;
       font-size: 13px;
       color: var(--ink-muted);
+      line-height: 1.45;
     }
 
-    .modal-field {
+    .modal-section {
       margin-bottom: 16px;
-    }
-
-    .modal-field-label {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ink-muted);
-      margin-bottom: 8px;
     }
 
     .pill-group {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      margin-top: 6px;
     }
 
     .pill-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 11px;
-      border-radius: 999px;
-      border: 1px solid #D8D2C5;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #CFC9BC;
       background: #FFFFFF;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--ink-primary);
       cursor: pointer;
@@ -677,26 +814,11 @@
       color: #FAF7F0;
     }
 
-    .modal-score-inline {
-      margin-top: 8px;
-      display: flex;
-      align-items: center;
+    .modal-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 8px;
-    }
-
-    .modal-score-inline input {
-      width: 120px;
-      padding: 6px 9px;
-      border: 1px solid #D8D2C5;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      background: #FFFFFF;
-    }
-
-    .modal-score-inline span {
-      font-size: 12px;
-      color: var(--ink-muted);
+      margin-top: 8px;
     }
 
     .modal-actions {
@@ -704,7 +826,7 @@
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 20px;
+      margin-top: 18px;
       padding-top: 14px;
       border-top: 1px solid var(--card-border);
     }
@@ -716,46 +838,55 @@
       margin-bottom: 14px;
     }
 
-    /* =========================================================
-       TOAST NOTIFICATION
-       ========================================================= */
+    /* ======================================================================
+       TOAST NOTIFICATION (BOTTOM-CENTER)
+       ====================================================================== */
     .toast {
       position: fixed;
-      bottom: 22px;
-      right: 22px;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
       z-index: 1200;
       background: var(--ink-primary);
       color: #FAF7F0;
-      padding: 10px 16px;
-      border-radius: 10px;
+      padding: 10px 18px;
+      border-radius: 6px;
       font-size: 12.5px;
       font-weight: 600;
       box-shadow: 0 12px 28px -8px rgba(20, 26, 36, 0.38);
       opacity: 0;
-      transform: translateY(8px);
       pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s ease;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
     }
 
     .toast.visible {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateX(-50%) translateY(0);
     }
 
-    /* =========================================================
-       RESPONSIVE ADJUSTMENTS
-       ========================================================= */
+    /* ======================================================================
+       RESPONSIVE
+       ====================================================================== */
     @media (max-width: 720px) {
       body {
-        padding: 16px 12px 48px;
+        padding: 12px 10px 64px;
       }
       .poster-card {
-        padding: 24px 20px;
+        padding: 20px 16px;
       }
-      .hero-block {
-        padding: 20px 0 18px;
+      .control-bar {
+        position: static;
       }
-      .card-footer {
+      .hero-row {
+        padding: 18px 0 16px;
+      }
+      .kpi-box {
+        min-width: 132px;
+        flex: 1 1 132px;
+      }
+      .card-legend {
         justify-content: flex-start;
       }
     }
@@ -763,154 +894,174 @@
 </head>
 <body>
 
+  <div id="error-banner" class="error-banner" role="alert"></div>
+
   <main class="app-shell">
 
-    <!-- ==================== TOP UTILITY TOOLBAR ==================== -->
-    <nav class="utility-bar" aria-label="Dashboard Controls">
-      <div class="utility-group">
-        <label for="start-date-input" class="utility-label">Start Date</label>
+    <!-- ==================== STICKY TOP CONTROL BAR ==================== -->
+    <nav class="control-bar" aria-label="Dashboard controls">
+      <div class="control-group">
+        <label for="start-date-input" class="control-label">Start Date</label>
         <input type="date" id="start-date-input" class="date-input" value="2027-01-01" />
         <button type="button" id="btn-log-today" class="btn btn-primary">Log Today</button>
       </div>
-
-      <div class="utility-group">
+      <div class="control-group">
+        <button type="button" id="btn-export-json" class="btn">Export JSON</button>
         <button type="button" id="btn-import-json" class="btn">Import JSON</button>
         <input type="file" id="file-import-input" accept=".json,application/json" hidden />
-        <button type="button" id="btn-export-json" class="btn">Export JSON</button>
         <button type="button" id="btn-clear-data" class="btn btn-danger">Clear Data</button>
       </div>
     </nav>
 
-    <!-- ==================== 3 STACKED HEATMAP CARDS ==================== -->
+    <!-- ==================== 3 STACKED SWISS-EDITORIAL CARDS ==================== -->
     <div class="cards-stack">
 
       <!-- CARD 1: MY TRAINING LOG -->
       <section class="poster-card" id="card-training" aria-label="My Training Log">
         <header class="card-header">
           <div class="brand-lockup">
-            <!-- 3 slanted stripes: Blue, Blue, Red -->
-            <svg width="42" height="22" viewBox="0 0 42 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <polygon points="6,1 14,1 8,21 0,21" fill="#1F54E7" />
-              <polygon points="19,1 27,1 21,21 13,21" fill="#1F54E7" />
-              <polygon points="32,1 40,1 34,21 26,21" fill="#DC2626" />
-            </svg>
+            <span class="accent-bars" aria-hidden="true">
+              <span class="accent-bar" style="background:#1F54E7;"></span>
+              <span class="accent-bar" style="background:#DC2626;"></span>
+              <span class="accent-bar" style="background:#141A24;"></span>
+            </span>
             <span class="card-title">MY TRAINING LOG</span>
           </div>
-          <div class="card-date-range" data-date-range>JAN 1, 2027 – DEC 31, 2027</div>
+          <div class="card-date-range" id="range-training">JAN 1, 2027 – DEC 31, 2027</div>
         </header>
 
-        <div class="hero-block">
-          <h1 class="hero-headline">
-            <span id="training-count" style="color: #1F54E7;">0</span> days out of 365.
-          </h1>
-          <p class="hero-subtitle" id="training-subtitle">I logged a workout in 0 of 52 full weeks.</p>
+        <div class="hero-row">
+          <div class="hero-left">
+            <h1 class="hero-headline"><span class="blue" id="training-count">0</span> days out of 365.</h1>
+            <p class="hero-subtitle" id="training-subtitle">I logged a workout in 0 of 52 full weeks.</p>
+          </div>
+          <div>
+            <div class="hero-kpis">
+              <div class="kpi-box">
+                <span class="kpi-eyebrow">Total Volume</span>
+                <span class="kpi-value" id="training-vol-val">0<span class="kpi-suffix">kg</span></span>
+                <span class="kpi-sub" id="training-vol-sub">No volume logged</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-eyebrow">Total Steps</span>
+                <span class="kpi-value" id="training-steps-val">0</span>
+                <span class="kpi-sub" id="training-steps-sub">No steps logged</span>
+              </div>
+            </div>
+            <span class="filter-pill" id="training-filter-pill"></span>
+          </div>
         </div>
 
         <div class="heatmap-scroll">
           <div class="heatmap-inner">
-            <div class="month-row-wrap">
-              <div class="weekday-spacer"></div>
-              <div class="month-labels" id="months-training"></div>
-            </div>
-            <div class="grid-body">
-              <div class="weekday-labels" aria-hidden="true">
+            <div class="months-row" id="months-training"></div>
+            <div class="grid-wrap">
+              <div class="weekday-col" aria-hidden="true">
                 <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
               </div>
-              <div class="heatmap-grid" id="grid-training" role="grid" aria-label="Training 365-day heatmap"></div>
+              <div class="dot-grid" id="grid-training"></div>
             </div>
           </div>
         </div>
 
-        <footer class="card-footer" id="legend-training"></footer>
+        <footer class="card-legend" id="legend-training"></footer>
       </section>
 
       <!-- CARD 2: MY SLEEP LOG -->
       <section class="poster-card" id="card-sleep" aria-label="My Sleep Log">
         <header class="card-header">
           <div class="brand-lockup">
-            <!-- 3 slanted stripes: #2563EB, #10B981, #EAB308 -->
-            <svg width="42" height="22" viewBox="0 0 42 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <polygon points="6,1 14,1 8,21 0,21" fill="#2563EB" />
-              <polygon points="19,1 27,1 21,21 13,21" fill="#10B981" />
-              <polygon points="32,1 40,1 34,21 26,21" fill="#EAB308" />
-            </svg>
+            <span class="accent-bars" aria-hidden="true">
+              <span class="accent-bar" style="background:#1E8449;"></span>
+              <span class="accent-bar" style="background:#2E86C1;"></span>
+              <span class="accent-bar" style="background:#D4AC0D;"></span>
+            </span>
             <span class="card-title">MY SLEEP LOG</span>
           </div>
-          <div class="card-date-range" data-date-range>JAN 1, 2027 – DEC 31, 2027</div>
+          <div class="card-date-range" id="range-sleep">JAN 1, 2027 – DEC 31, 2027</div>
         </header>
 
-        <div class="hero-block">
-          <h2 class="hero-headline">
-            <span id="sleep-count" style="color: #2563EB;">0</span> days out of 365.
-          </h2>
-          <p class="hero-subtitle" id="sleep-subtitle">Log days to see your average score · 0 of 52 full weeks.</p>
+        <div class="hero-row">
+          <div class="hero-left">
+            <h2 class="hero-headline"><span id="sleep-count" style="color:#2E86C1;">0</span> nights out of 365.</h2>
+            <p class="hero-subtitle" id="sleep-subtitle">I logged sleep in 0 of 52 full weeks.</p>
+          </div>
+          <div class="hero-kpis">
+            <div class="kpi-box" style="min-width:196px;">
+              <span class="kpi-eyebrow">Avg Sleep Score</span>
+              <span class="kpi-value" id="sleep-avg-val">—</span>
+              <span class="kpi-sub" id="sleep-avg-sub">No entries yet</span>
+              <span class="filter-pill" id="sleep-filter-pill"></span>
+            </div>
+          </div>
         </div>
 
         <div class="heatmap-scroll">
           <div class="heatmap-inner">
-            <div class="month-row-wrap">
-              <div class="weekday-spacer"></div>
-              <div class="month-labels" id="months-sleep"></div>
-            </div>
-            <div class="grid-body">
-              <div class="weekday-labels" aria-hidden="true">
+            <div class="months-row" id="months-sleep"></div>
+            <div class="grid-wrap">
+              <div class="weekday-col" aria-hidden="true">
                 <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
               </div>
-              <div class="heatmap-grid" id="grid-sleep" role="grid" aria-label="Sleep 365-day heatmap"></div>
+              <div class="dot-grid" id="grid-sleep"></div>
             </div>
           </div>
         </div>
 
-        <footer class="card-footer" id="legend-sleep"></footer>
+        <footer class="card-legend" id="legend-sleep"></footer>
       </section>
 
       <!-- CARD 3: MY FOOD SCORE -->
       <section class="poster-card" id="card-food" aria-label="My Food Score">
         <header class="card-header">
           <div class="brand-lockup">
-            <!-- 3 slanted stripes: #0F766E, #16A34A, #EA580C -->
-            <svg width="42" height="22" viewBox="0 0 42 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <polygon points="6,1 14,1 8,21 0,21" fill="#0F766E" />
-              <polygon points="19,1 27,1 21,21 13,21" fill="#16A34A" />
-              <polygon points="32,1 40,1 34,21 26,21" fill="#EA580C" />
-            </svg>
+            <span class="accent-bars" aria-hidden="true">
+              <span class="accent-bar" style="background:#1E8449;"></span>
+              <span class="accent-bar" style="background:#2E86C1;"></span>
+              <span class="accent-bar" style="background:#D4AC0D;"></span>
+            </span>
             <span class="card-title">MY FOOD SCORE</span>
           </div>
-          <div class="card-date-range" data-date-range>JAN 1, 2027 – DEC 31, 2027</div>
+          <div class="card-date-range" id="range-food">JAN 1, 2027 – DEC 31, 2027</div>
         </header>
 
-        <div class="hero-block">
-          <h2 class="hero-headline">
-            <span id="food-count" style="color: #0F766E;">0</span> days out of 365.
-          </h2>
-          <p class="hero-subtitle" id="food-subtitle">Log days to see your average score · 0 of 52 full weeks.</p>
+        <div class="hero-row">
+          <div class="hero-left">
+            <h2 class="hero-headline"><span id="food-count" style="color:#1E8449;">0</span> days out of 365.</h2>
+            <p class="hero-subtitle" id="food-subtitle">I logged food in 0 of 52 full weeks.</p>
+          </div>
+          <div class="hero-kpis">
+            <div class="kpi-box" style="min-width:196px;">
+              <span class="kpi-eyebrow">Avg Food Score</span>
+              <span class="kpi-value" id="food-avg-val">—</span>
+              <span class="kpi-sub" id="food-avg-sub">No entries yet</span>
+              <span class="filter-pill" id="food-filter-pill"></span>
+            </div>
+          </div>
         </div>
 
         <div class="heatmap-scroll">
           <div class="heatmap-inner">
-            <div class="month-row-wrap">
-              <div class="weekday-spacer"></div>
-              <div class="month-labels" id="months-food"></div>
-            </div>
-            <div class="grid-body">
-              <div class="weekday-labels" aria-hidden="true">
+            <div class="months-row" id="months-food"></div>
+            <div class="grid-wrap">
+              <div class="weekday-col" aria-hidden="true">
                 <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
               </div>
-              <div class="heatmap-grid" id="grid-food" role="grid" aria-label="Food score 365-day heatmap"></div>
+              <div class="dot-grid" id="grid-food"></div>
             </div>
           </div>
         </div>
 
-        <footer class="card-footer" id="legend-food"></footer>
+        <footer class="card-legend" id="legend-food"></footer>
       </section>
 
     </div>
   </main>
 
-  <!-- ==================== FLOATING TOOLTIP ==================== -->
+  <!-- ==================== TOOLTIP ==================== -->
   <div id="tooltip" class="tooltip" role="tooltip"></div>
 
-  <!-- ==================== FLOATING DOT POPOVER ==================== -->
+  <!-- ==================== FLOATING POPOVER ==================== -->
   <div id="popover" class="popover" role="dialog" aria-modal="false">
     <div class="popover-header">
       <span id="popover-date" class="popover-date"></span>
@@ -922,38 +1073,48 @@
   <!-- ==================== LOG TODAY MODAL ==================== -->
   <div id="modal-today" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-today-title">
     <div class="modal-box">
-      <h3 id="modal-today-title" class="modal-title">Log Today</h3>
-      <p id="modal-today-date" class="modal-subtitle"></p>
-
-      <!-- Training -->
-      <div class="modal-field">
-        <span class="modal-field-label">Training</span>
-        <div class="pill-group" id="today-training-pills"></div>
+      <h3 id="modal-today-title" class="modal-title">Log Entry</h3>
+      <div class="modal-section">
+        <label for="today-date-input" class="field-label">Date</label>
+        <input type="date" id="today-date-input" class="field-input" style="margin-top:4px;" />
       </div>
 
-      <!-- Sleep -->
-      <div class="modal-field">
-        <span class="modal-field-label">Sleep Score</span>
-        <div class="pill-group" id="today-sleep-pills"></div>
-        <div class="modal-score-inline">
-          <input type="number" id="today-sleep-exact" min="50" max="100" placeholder="Exact (50–100)" />
-          <span>Optional exact score</span>
+      <div class="modal-section">
+        <span class="field-label">Training</span>
+        <div class="pill-group" id="today-training-pills"></div>
+        <div class="modal-metrics-row" id="today-training-metrics" style="display:none;">
+          <div class="field-stack" id="today-vol-wrap" style="display:none;">
+            <label for="today-vol-input" class="field-label">Lifting Volume (kg)</label>
+            <input type="number" id="today-vol-input" class="field-input" min="0" step="any" placeholder="e.g. 4250" />
+          </div>
+          <div class="field-stack" id="today-steps-wrap" style="display:none;">
+            <label for="today-steps-input" class="field-label">Step Count</label>
+            <input type="number" id="today-steps-input" class="field-input" min="0" step="1" placeholder="e.g. 10500" />
+          </div>
         </div>
       </div>
 
-      <!-- Food -->
-      <div class="modal-field">
-        <span class="modal-field-label">Food Score</span>
+      <div class="modal-section">
+        <span class="field-label">Sleep Score</span>
+        <div class="pill-group" id="today-sleep-pills"></div>
+        <div class="field-stack" style="margin-top:8px;">
+          <label for="today-sleep-exact" class="field-label">Exact Score (50–100, optional)</label>
+          <input type="number" id="today-sleep-exact" class="field-input" min="50" max="100" step="1" placeholder="e.g. 86" />
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <span class="field-label">Food Score</span>
         <div class="pill-group" id="today-food-pills"></div>
-        <div class="modal-score-inline">
-          <input type="number" id="today-food-exact" min="50" max="100" placeholder="Exact (50–100)" />
-          <span>Optional exact score</span>
+        <div class="field-stack" style="margin-top:8px;">
+          <label for="today-food-exact" class="field-label">Exact Score (50–100, optional)</label>
+          <input type="number" id="today-food-exact" class="field-input" min="50" max="100" step="1" placeholder="e.g. 88" />
         </div>
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn" id="today-cancel">Cancel</button>
-        <button type="button" class="btn btn-primary" id="today-save">Save Today</button>
+        <button type="button" id="today-cancel" class="btn">Cancel</button>
+        <button type="button" id="today-save" class="btn btn-primary">Save Entry</button>
       </div>
     </div>
   </div>
@@ -963,16 +1124,14 @@
     <div class="modal-box">
       <h3 id="modal-clear-title" class="modal-title">Clear Logged Data</h3>
       <p class="modal-subtitle">Choose which tracker to clear. Export a JSON backup first if you want to keep a copy.</p>
-
       <div class="clear-grid">
-        <button type="button" class="btn btn-danger" data-clear-target="training">Clear Training</button>
-        <button type="button" class="btn btn-danger" data-clear-target="sleep">Clear Sleep</button>
-        <button type="button" class="btn btn-danger" data-clear-target="food">Clear Food</button>
-        <button type="button" class="btn btn-danger" data-clear-target="all">Clear All 3</button>
+        <button type="button" class="btn btn-danger" data-clear="training">Training Only</button>
+        <button type="button" class="btn btn-danger" data-clear="sleep">Sleep Only</button>
+        <button type="button" class="btn btn-danger" data-clear="food">Food Only</button>
+        <button type="button" class="btn btn-danger" data-clear="all">Everything</button>
       </div>
-
       <div class="modal-actions">
-        <button type="button" class="btn" id="clear-cancel">Cancel</button>
+        <button type="button" id="clear-cancel" class="btn">Cancel</button>
       </div>
     </div>
   </div>
@@ -984,147 +1143,133 @@
     (function () {
       'use strict';
 
-      /* =========================================================
-         CONSTANTS & CARD DEFINITIONS
-         ========================================================= */
-      const STORAGE_KEY = 'training_log_v3';
-      const LEGACY_KEYS = ['training_log_v2', 'my_training_log_v1', 'trainingLog', 'training_log'];
-      const DEFAULT_START = '2027-01-01';
+      /* ======================================================================
+         NON-INTRUSIVE RUNTIME ERROR BANNER
+         ====================================================================== */
+      function showErrorBanner(msg) {
+        var banner = document.getElementById('error-banner');
+        if (!banner) return;
+        banner.textContent = 'Runtime error: ' + msg;
+        banner.classList.add('visible');
+      }
 
-      const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-      const MONTHS_CAP   = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      const DAYS_SHORT   = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      window.addEventListener('error', function (e) {
+        showErrorBanner(e && e.message ? e.message : 'Unexpected script error');
+      });
 
-      const SCORE_RANGES = [
-        { key: '50-60',  label: '50–60',  midpoint: 55 },
-        { key: '60-70',  label: '60–70',  midpoint: 65 },
-        { key: '70-80',  label: '70–80',  midpoint: 75 },
-        { key: '80-90',  label: '80–90',  midpoint: 85 },
-        { key: '90-100', label: '90–100', midpoint: 95 }
+      window.addEventListener('unhandledrejection', function (e) {
+        var reason = e && e.reason ? (e.reason.message || String(e.reason)) : 'Unhandled promise rejection';
+        showErrorBanner(reason);
+      });
+
+      /* ======================================================================
+         CONSTANTS
+         ====================================================================== */
+      var STORAGE_KEY = 'training_sleep_food_v3';
+      var LEGACY_KEYS = [
+        'training_sleep_food_v2',
+        'my_training_log_v2',
+        'my_training_log_v1',
+        'training_log_data',
+        'trainingLogData',
+        'workouts',
+        'training_log_v4',
+        'training_log_v3'
+      ];
+      var DEFAULT_START = '2027-01-01';
+      var COL_PITCH = 17; // 13px dot + 4px gap
+
+      var MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      var MONTHS_CAP = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      var SCORE_TIERS = [
+        { key: '50-60',  label: '50–60',  midpoint: 55, color: '#C0392B' },
+        { key: '60-70',  label: '60–70',  midpoint: 65, color: '#E67E22' },
+        { key: '70-80',  label: '70–80',  midpoint: 75, color: '#D4AC0D' },
+        { key: '80-90',  label: '80–90',  midpoint: 85, color: '#2E86C1' },
+        { key: '90-100', label: '90–100', midpoint: 95, color: '#1E8449' }
       ];
 
-      const CARD_CONFIG = {
-        training: {
-          title: 'Training',
-          categories: [
-            { key: 'lifting', label: 'lifting days', short: 'Lifting', popoverLabel: 'Lifting', dotClass: 'dot-lifting' },
-            { key: 'walking', label: 'walking days', short: 'Walking', popoverLabel: 'Walking', dotClass: 'dot-walking' },
-            { key: 'both',    label: 'both',         short: 'Both',    popoverLabel: 'Both (Lifting + Walking)', dotClass: 'dot-both' }
-          ]
-        },
-        sleep: {
-          title: 'Sleep',
-          categories: SCORE_RANGES.map((r) => ({
-            key: r.key,
-            label: `(${r.label})`,
-            short: r.label,
-            popoverLabel: r.label,
-            dotClass: `dot-sleep-${r.key}`
-          }))
-        },
-        food: {
-          title: 'Food',
-          categories: SCORE_RANGES.map((r) => ({
-            key: r.key,
-            label: `(${r.label})`,
-            short: r.label,
-            popoverLabel: r.label,
-            dotClass: `dot-food-${r.key}`
-          }))
-        }
-      };
+      var TRAINING_TYPES = [
+        { key: 'lifting', label: 'Lifting', legendSuffix: 'lifting days', color: '#1F54E7' },
+        { key: 'walking', label: 'Walking', legendSuffix: 'walking days', color: '#DC2626' },
+        { key: 'both',    label: 'Both',    legendSuffix: 'both',         color: 'linear-gradient(90deg, #1F54E7 50%, #DC2626 50%)' }
+      ];
 
-      /* =========================================================
-         APPLICATION STATE
-         ========================================================= */
-      let state = {
+      /* ======================================================================
+         STATE
+         ====================================================================== */
+      var state = {
+        version: 3,
         startDate: DEFAULT_START,
-        training: {}, // { "YYYY-MM-DD": "lifting" | "walking" | "both" }
-        sleep: {},    // { "YYYY-MM-DD": { range: "80-90", score?: 86 } }
-        food: {},     // { "YYYY-MM-DD": { range: "80-90", score?: 84 } }
-        updatedAt: null
+        updatedAt: 0,
+        training: {},
+        sleep: {},
+        food: {}
       };
 
-      const activeFilters = {
-        training: null,
-        sleep: null,
-        food: null
-      };
+      var activeFilters = { training: null, sleep: null, food: null };
+      var activePopover = null;
+      var toastTimer = null;
 
-      let activePopover = null;
-      let toastTimer = null;
-
-      /* =========================================================
-         DOM REFERENCES
-         ========================================================= */
-      const els = {
-        startDateInput: document.getElementById('start-date-input'),
-        btnLogToday: document.getElementById('btn-log-today'),
-        btnImportJson: document.getElementById('btn-import-json'),
-        fileImportInput: document.getElementById('file-import-input'),
-        btnExportJson: document.getElementById('btn-export-json'),
-        btnClearData: document.getElementById('btn-clear-data'),
-        tooltip: document.getElementById('tooltip'),
-        popover: document.getElementById('popover'),
-        popoverDate: document.getElementById('popover-date'),
-        popoverBody: document.getElementById('popover-body'),
-        popoverClose: document.getElementById('popover-close'),
-        modalToday: document.getElementById('modal-today'),
-        modalTodayDate: document.getElementById('modal-today-date'),
-        todayTrainingPills: document.getElementById('today-training-pills'),
-        todaySleepPills: document.getElementById('today-sleep-pills'),
-        todayFoodPills: document.getElementById('today-food-pills'),
-        todaySleepExact: document.getElementById('today-sleep-exact'),
-        todayFoodExact: document.getElementById('today-food-exact'),
-        todayCancel: document.getElementById('today-cancel'),
-        todaySave: document.getElementById('today-save'),
-        modalClear: document.getElementById('modal-clear'),
-        clearCancel: document.getElementById('clear-cancel'),
-        toast: document.getElementById('toast')
-      };
-
-      /* =========================================================
+      /* ======================================================================
          LOCAL-TIME-SAFE DATE HELPERS
-         ========================================================= */
-      function parseISODate(str) {
-        if (typeof str !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(str)) {
-          return new Date(2027, 0, 1);
+         ====================================================================== */
+      function isValidISO(str) {
+        return typeof str === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(str);
+      }
+
+      function parseLocalISO(s) {
+        if (!isValidISO(s)) {
+          return new Date(2027, 0, 1, 12, 0, 0);
         }
-        const [y, m, d] = str.split('-').map(Number);
-        return new Date(y, m - 1, d);
+        var parts = s.split('-').map(Number);
+        var d = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+        if (isNaN(d.getTime())) {
+          return new Date(2027, 0, 1, 12, 0, 0);
+        }
+        return d;
       }
 
-      function toISODate(date) {
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, '0');
-        const d = String(date.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+      function formatLocalISO(date) {
+        var y = date.getFullYear();
+        var m = String(date.getMonth() + 1).padStart(2, '0');
+        var d = String(date.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
       }
 
-      function addDays(date, n) {
-        return new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
+      function addDaysLocal(date, offset) {
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 12, 0, 0);
       }
 
       function getTodayISO() {
-        return toISODate(new Date());
+        var now = new Date();
+        return formatLocalISO(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0));
       }
 
       function formatRangeDate(date) {
-        return `${MONTHS_SHORT[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+        return MONTHS_SHORT[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
       }
 
       function formatFullDate(date) {
-        return `${DAYS_SHORT[date.getDay()]}, ${MONTHS_CAP[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+        return DAYS_SHORT[date.getDay()] + ', ' + MONTHS_CAP[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
       }
 
       // Monday = 0 ... Sunday = 6
-      function getMondayOffset(date) {
+      function getMondayIndex(date) {
         return (date.getDay() + 6) % 7;
       }
 
+      function formatNum(n) {
+        var num = Number(n);
+        if (!isFinite(num)) return '0';
+        return num.toLocaleString('en-US', { maximumFractionDigits: 1 });
+      }
+
       function scoreToRange(score) {
-        const n = Number(score);
-        if (!Number.isFinite(n) || n < 50 || n > 100) return null;
+        var n = Number(score);
+        if (!isFinite(n) || n < 50 || n > 100) return null;
         if (n < 60) return '50-60';
         if (n < 70) return '60-70';
         if (n < 80) return '70-80';
@@ -1132,795 +1277,1238 @@
         return '90-100';
       }
 
-      function getRangeMidpoint(rangeKey) {
-        const found = SCORE_RANGES.find((r) => r.key === rangeKey);
-        return found ? found.midpoint : null;
-      }
-
-      function getRangeLabel(rangeKey) {
-        const found = SCORE_RANGES.find((r) => r.key === rangeKey);
-        return found ? found.label : rangeKey;
-      }
-
-      /* =========================================================
-         DATA NORMALIZATION & LEGACY MIGRATION
-         ========================================================= */
-      function normalizeTrainingValue(val) {
-        if (!val) return null;
-        if (typeof val === 'string') {
-          const s = val.trim().toLowerCase();
-          if (s === 'lifting') return 'lifting';
-          // Migrate legacy "cardio" / "cycling" / "run" / "running" seamlessly to "walking"
-          if (s === 'walking' || s === 'cardio' || s === 'cycling' || s === 'run' || s === 'running') {
-            return 'walking';
-          }
-          if (s === 'both' || s === 'lifting+walking' || s === 'walking+lifting' || s === 'lifting+cardio' || s === 'cardio+lifting') {
-            return 'both';
-          }
-          return null;
-        }
-        if (typeof val === 'object') {
-          if (typeof val.type === 'string') return normalizeTrainingValue(val.type);
-          const hasLift = Boolean(val.lifting);
-          const hasWalk = Boolean(val.walking || val.cardio || val.cycling || val.run);
-          if (hasLift && hasWalk) return 'both';
-          if (hasLift) return 'lifting';
-          if (hasWalk) return 'walking';
+      function getTier(rangeKey) {
+        for (var i = 0; i < SCORE_TIERS.length; i++) {
+          if (SCORE_TIERS[i].key === rangeKey) return SCORE_TIERS[i];
         }
         return null;
       }
 
-      function normalizeScoreEntry(val) {
+      function getColorForScore(score) {
+        var r = scoreToRange(score);
+        var tier = r ? getTier(r) : null;
+        return tier ? tier.color : '#141A24';
+      }
+
+      function parseOptionalNum(val, isInt) {
         if (val === null || val === undefined) return null;
-        if (typeof val === 'number') {
-          const range = scoreToRange(val);
-          return range ? { range, score: Math.round(val) } : null;
+        var s = String(val).trim();
+        if (s === '') return null;
+        var n = Number(s);
+        if (!isFinite(n) || n < 0) return null;
+        return isInt ? Math.round(n) : Math.round(n * 10) / 10;
+      }
+
+      /* ======================================================================
+         STATE NORMALIZATION & LEGACY MIGRATION
+         ====================================================================== */
+      function normalizeTrainingType(val) {
+        if (typeof val !== 'string') return null;
+        var s = val.trim().toLowerCase();
+        if (s === 'lifting') return 'lifting';
+        if (s === 'walking' || s === 'cardio' || s === 'run' || s === 'running' || s === 'cycling') return 'walking';
+        if (s === 'both' || s === 'lifting+walking' || s === 'walking+lifting' || s === 'lifting+cardio' || s === 'cardio+lifting') return 'both';
+        return null;
+      }
+
+      function normalizeTrainingEntry(raw) {
+        if (!raw) return null;
+        if (typeof raw === 'string') {
+          var t = normalizeTrainingType(raw);
+          return t ? { type: t, volumeKg: null, steps: null } : null;
         }
-        if (typeof val === 'string') {
-          const s = val.trim().replace('–', '-');
-          if (SCORE_RANGES.some((r) => r.key === s)) return { range: s };
-          const num = Number(s);
-          if (Number.isFinite(num)) {
-            const range = scoreToRange(num);
-            return range ? { range, score: Math.round(num) } : null;
+        if (typeof raw === 'object') {
+          var type = normalizeTrainingType(raw.type);
+          if (!type) {
+            var hasLift = Boolean(raw.lifting);
+            var hasWalk = Boolean(raw.walking || raw.cardio || raw.run || raw.cycling);
+            if (hasLift && hasWalk) type = 'both';
+            else if (hasLift) type = 'lifting';
+            else if (hasWalk) type = 'walking';
+          }
+          if (!type) return null;
+          var vol = parseOptionalNum(raw.volumeKg !== undefined ? raw.volumeKg : raw.volume, false);
+          var steps = parseOptionalNum(raw.steps !== undefined ? raw.steps : raw.stepCount, true);
+          return {
+            type: type,
+            volumeKg: (type === 'lifting' || type === 'both') ? vol : null,
+            steps: (type === 'walking' || type === 'both') ? steps : null
+          };
+        }
+        return null;
+      }
+
+      function normalizeScoreEntry(raw) {
+        if (raw === null || raw === undefined) return null;
+        if (typeof raw === 'number') {
+          var nr = scoreToRange(raw);
+          return nr ? { range: nr, score: Math.round(raw) } : null;
+        }
+        if (typeof raw === 'string') {
+          var cleaned = raw.trim().replace('–', '-');
+          if (getTier(cleaned)) return { range: cleaned, score: null };
+          var num = Number(cleaned);
+          if (isFinite(num)) {
+            var sr = scoreToRange(num);
+            return sr ? { range: sr, score: Math.round(num) } : null;
           }
           return null;
         }
-        if (typeof val === 'object') {
-          const rawScore = val.score !== undefined && val.score !== null ? Number(val.score) : null;
-          if (rawScore !== null && Number.isFinite(rawScore) && rawScore >= 50 && rawScore <= 100) {
-            return { range: scoreToRange(rawScore), score: Math.round(rawScore) };
+        if (typeof raw === 'object') {
+          if (raw.score !== null && raw.score !== undefined && String(raw.score).trim() !== '') {
+            var sc = Number(raw.score);
+            if (isFinite(sc) && sc >= 50 && sc <= 100) {
+              return { range: scoreToRange(sc), score: Math.round(sc) };
+            }
           }
-          if (typeof val.range === 'string') {
-            const s = val.range.trim().replace('–', '-');
-            if (SCORE_RANGES.some((r) => r.key === s)) return { range: s };
+          if (typeof raw.range === 'string') {
+            var rg = raw.range.trim().replace('–', '-');
+            if (getTier(rg)) return { range: rg, score: null };
           }
         }
         return null;
       }
 
-      function normalizeTrainingMap(raw) {
-        const out = {};
+      function normalizeState(raw) {
+        var out = {
+          version: 3,
+          startDate: DEFAULT_START,
+          updatedAt: 0,
+          training: {},
+          sleep: {},
+          food: {}
+        };
         if (!raw || typeof raw !== 'object') return out;
-        Object.keys(raw).sort().forEach((k) => {
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
-          const v = normalizeTrainingValue(raw[k]);
-          if (v) out[k] = v;
-        });
-        return out;
-      }
 
-      function normalizeScoreMap(raw) {
-        const out = {};
-        if (!raw || typeof raw !== 'object') return out;
-        Object.keys(raw).sort().forEach((k) => {
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
-          const entry = normalizeScoreEntry(raw[k]);
-          if (entry) out[k] = entry;
-        });
-        return out;
-      }
-
-      function hydrateFromPayload(payload) {
-        if (!payload || typeof payload !== 'object') return;
-        if (typeof payload.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(payload.startDate)) {
-          state.startDate = payload.startDate;
+        if (isValidISO(raw.startDate)) {
+          out.startDate = raw.startDate;
         }
 
-        // Support structured { training, workouts, logs } or legacy flat { "2027-01-01": "lifting" }
-        const rawTraining = payload.training || payload.workouts || payload.logs || payload;
-        state.training = normalizeTrainingMap(rawTraining);
-        state.sleep = normalizeScoreMap(payload.sleep || {});
-        state.food = normalizeScoreMap(payload.food || {});
-        state.updatedAt = typeof payload.updatedAt === 'string' ? payload.updatedAt : state.updatedAt;
+        if (typeof raw.updatedAt === 'number' && isFinite(raw.updatedAt)) {
+          out.updatedAt = raw.updatedAt;
+        } else if (typeof raw.updatedAt === 'string') {
+          var parsedTs = Date.parse(raw.updatedAt);
+          if (isFinite(parsedTs)) out.updatedAt = parsedTs;
+        }
+
+        var rawTraining = raw.training || raw.workouts || raw.logs || null;
+        if (!rawTraining) {
+          var keys = Object.keys(raw);
+          var looksLikeFlat = keys.some(function (k) { return isValidISO(k); });
+          if (looksLikeFlat) rawTraining = raw;
+        }
+
+        if (rawTraining && typeof rawTraining === 'object') {
+          Object.keys(rawTraining).forEach(function (k) {
+            if (!isValidISO(k)) return;
+            var entry = normalizeTrainingEntry(rawTraining[k]);
+            if (entry) out.training[k] = entry;
+          });
+        }
+
+        if (raw.sleep && typeof raw.sleep === 'object') {
+          Object.keys(raw.sleep).forEach(function (k) {
+            if (!isValidISO(k)) return;
+            var entry = normalizeScoreEntry(raw.sleep[k]);
+            if (entry) out.sleep[k] = entry;
+          });
+        }
+
+        if (raw.food && typeof raw.food === 'object') {
+          Object.keys(raw.food).forEach(function (k) {
+            if (!isValidISO(k)) return;
+            var entry = normalizeScoreEntry(raw.food[k]);
+            if (entry) out.food[k] = entry;
+          });
+        }
+
+        return out;
       }
 
-      function hasAnyData() {
+      function hasAnyRecords(st) {
         return (
-          Object.keys(state.training).length > 0 ||
-          Object.keys(state.sleep).length > 0 ||
-          Object.keys(state.food).length > 0
+          Object.keys(st.training).length > 0 ||
+          Object.keys(st.sleep).length > 0 ||
+          Object.keys(st.food).length > 0
         );
       }
 
-      /* =========================================================
-         STORAGE & GITHUB PAGES AUTO-SYNC
-         ========================================================= */
-      function saveLocal(touchTimestamp = true) {
-        if (touchTimestamp) {
-          state.updatedAt = new Date().toISOString();
-        }
+      /* ======================================================================
+         SAFE LOCAL STORAGE & GITHUB PAGES SYNC
+         ====================================================================== */
+      function saveToStorage(touchTime) {
+        if (touchTime) state.updatedAt = Date.now();
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
-          console.error('localStorage save failed:', err);
+          // Ignore SecurityError / QuotaExceededError in sandboxed frames
         }
       }
 
-      function loadLocal() {
+      function loadFromStorage() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            hydrateFromPayload(JSON.parse(raw));
-            return true;
+          var primary = window.localStorage.getItem(STORAGE_KEY);
+          if (primary) {
+            state = normalizeState(JSON.parse(primary));
+            return;
           }
         } catch (err) {
-          console.error('Failed to parse localStorage:', err);
+          // Corrupt or inaccessible storage
         }
 
-        // Migrate legacy keys if present
-        for (const key of LEGACY_KEYS) {
+        for (var i = 0; i < LEGACY_KEYS.length; i++) {
           try {
-            const legacyRaw = localStorage.getItem(key);
+            var legacyRaw = window.localStorage.getItem(LEGACY_KEYS[i]);
             if (!legacyRaw) continue;
-            hydrateFromPayload(JSON.parse(legacyRaw));
-            if (hasAnyData() || state.startDate !== DEFAULT_START) {
-              saveLocal(false);
-              return true;
+            var migrated = normalizeState(JSON.parse(legacyRaw));
+            if (hasAnyRecords(migrated) || migrated.startDate !== DEFAULT_START) {
+              state = migrated;
+              saveToStorage(false);
+              return;
             }
-          } catch (e) {
-            // Ignore malformed legacy entries
+          } catch (err) {
+            // Skip unreadable legacy key
           }
         }
-        return false;
       }
 
-      async function tryFetchGitHubJson() {
-        if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
-          return;
-        }
+      function tryRemoteSync() {
+        var proto = window.location.protocol;
+        if (proto !== 'http:' && proto !== 'https:') return;
         try {
-          const res = await fetch('./workouts.json?t=' + Date.now(), { cache: 'no-store' });
-          if (!res.ok) return;
-          const remote = await res.json();
-          if (!remote || typeof remote !== 'object') return;
-
-          const localTime = state.updatedAt ? Date.parse(state.updatedAt) : 0;
-          const remoteTime = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
-
-          if (!hasAnyData() || (Number.isFinite(remoteTime) && remoteTime > localTime)) {
-            hydrateFromPayload(remote);
-            saveLocal(false);
-            renderAll();
-            showToast('Synced latest workouts.json');
-          }
+          fetch('./workouts.json', { cache: 'no-store' })
+            .then(function (res) {
+              if (!res.ok) return null;
+              return res.json();
+            })
+            .then(function (remoteRaw) {
+              if (!remoteRaw || typeof remoteRaw !== 'object') return;
+              var remote = normalizeState(remoteRaw);
+              if (!hasAnyRecords(state) || remote.updatedAt > state.updatedAt) {
+                state = remote;
+                saveToStorage(false);
+                renderAll();
+                showToast('Synced from workouts.json');
+              }
+            })
+            .catch(function () {
+              // Ignore missing workouts.json or network errors
+            });
         } catch (err) {
-          // Silently ignore when workouts.json is absent or offline
+          // Ignore fetch construction errors
         }
       }
 
-      /* =========================================================
-         TOAST NOTIFICATION
-         ========================================================= */
-      function showToast(msg) {
-        els.toast.textContent = msg;
-        els.toast.classList.add('visible');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          els.toast.classList.remove('visible');
+      /* ======================================================================
+         TOAST
+         ====================================================================== */
+      function showToast(message) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add('visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('visible');
         }, 2600);
       }
 
-      /* =========================================================
-         WINDOW COMPUTATION (365 DAYS)
-         ========================================================= */
-      function getWindowDays() {
-        const start = parseISODate(state.startDate);
-        const end = addDays(start, 364);
-        const startOffset = getMondayOffset(start); // 0=Mon .. 6=Sun
-        const days = [];
-        let maxCol = 0;
+      /* ======================================================================
+         BUILD 365-DAY WINDOW GEOMETRY
+         ====================================================================== */
+      function buildWindow() {
+        var start = parseLocalISO(state.startDate);
+        var end = addDaysLocal(start, 364);
+        var startOffset = getMondayIndex(start); // 0=Mon..6=Sun
+        var days = [];
+        var months = [];
 
-        for (let i = 0; i < 365; i++) {
-          const date = addDays(start, i);
-          const iso = toISODate(date);
-          const idx = startOffset + i;
-          const col = Math.floor(idx / 7);
-          const row = idx % 7;
-          if (col > maxCol) maxCol = col;
-          days.push({ dayOffset: i, date, iso, col, row });
+        for (var i = 0; i < 365; i++) {
+          var d = addDaysLocal(start, i);
+          var iso = formatLocalISO(d);
+          var colIndex = Math.floor((startOffset + i) / 7);
+          days.push({ offset: i, date: d, iso: iso, col: colIndex });
+
+          if (d.getDate() === 1) {
+            months.push({ label: MONTHS_SHORT[d.getMonth()], col: colIndex });
+          }
         }
 
-        return { start, end, days, totalCols: maxCol + 1 };
+        if (months.length === 0 || months[0].col > 2) {
+          months.unshift({ label: MONTHS_SHORT[start.getMonth()], col: 0 });
+        }
+
+        // Skip colliding month labels
+        var cleanMonths = [];
+        var lastCol = -99;
+        for (var m = 0; m < months.length; m++) {
+          if (months[m].col - lastCol >= 3) {
+            cleanMonths.push(months[m]);
+            lastCol = months[m].col;
+          }
+        }
+
+        return { start: start, end: end, startOffset: startOffset, days: days, months: cleanMonths };
       }
 
-      /* =========================================================
-         RENDERING ALL 3 CARDS
-         ========================================================= */
+      /* ======================================================================
+         RENDER ALL CARDS
+         ====================================================================== */
       function renderAll() {
-        const windowInfo = getWindowDays();
-        const rangeText = `${formatRangeDate(windowInfo.start)} – ${formatRangeDate(windowInfo.end)}`;
+        var startInput = document.getElementById('start-date-input');
+        if (startInput) startInput.value = state.startDate;
 
-        els.startDateInput.value = state.startDate;
-        document.querySelectorAll('[data-date-range]').forEach((el) => {
-          el.textContent = rangeText;
+        var win = buildWindow();
+        var rangeText = formatRangeDate(win.start) + ' – ' + formatRangeDate(win.end);
+
+        document.getElementById('range-training').textContent = rangeText;
+        document.getElementById('range-sleep').textContent = rangeText;
+        document.getElementById('range-food').textContent = rangeText;
+
+        renderTrainingCard(win);
+        renderScoreCard('sleep', win);
+        renderScoreCard('food', win);
+      }
+
+      function renderMonthLabels(containerId, months) {
+        var el = document.getElementById(containerId);
+        el.innerHTML = '';
+        months.forEach(function (m) {
+          var span = document.createElement('span');
+          span.className = 'month-label';
+          span.style.left = (m.col * COL_PITCH) + 'px';
+          span.textContent = m.label;
+          el.appendChild(span);
+        });
+      }
+
+      function renderTrainingCard(win) {
+        renderMonthLabels('months-training', win.months);
+        var grid = document.getElementById('grid-training');
+        grid.innerHTML = '';
+
+        var todayISO = getTodayISO();
+        var filter = activeFilters.training;
+        var counts = { lifting: 0, walking: 0, both: 0, unlogged: 0 };
+        var activeWeeks = {};
+        var totalVol = 0;
+        var volSessions = 0;
+        var totalSteps = 0;
+        var stepSessions = 0;
+
+        var frag = document.createDocumentFragment();
+        for (var p = 0; p < win.startOffset; p++) {
+          var ph = document.createElement('div');
+          ph.className = 'dot-placeholder';
+          ph.setAttribute('aria-hidden', 'true');
+          frag.appendChild(ph);
+        }
+
+        win.days.forEach(function (day) {
+          var entry = state.training[day.iso] || null;
+          var key = entry ? entry.type : 'unlogged';
+          counts[key] = (counts[key] || 0) + 1;
+
+          if (entry) {
+            if (day.offset < 364) {
+              activeWeeks[Math.floor(day.offset / 7)] = true;
+            }
+            if (typeof entry.volumeKg === 'number' && isFinite(entry.volumeKg)) {
+              totalVol += entry.volumeKg;
+              volSessions++;
+            }
+            if (typeof entry.steps === 'number' && isFinite(entry.steps)) {
+              totalSteps += entry.steps;
+              stepSessions++;
+            }
+          }
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dot';
+          if (entry) btn.classList.add('dot-' + entry.type);
+          if (day.iso === todayISO) btn.classList.add('is-today');
+          if (filter !== null && key !== filter) btn.classList.add('dimmed');
+          btn.dataset.card = 'training';
+          btn.dataset.iso = day.iso;
+          btn.setAttribute('aria-label', 'Training ' + day.iso);
+          frag.appendChild(btn);
         });
 
-        renderCard('training', windowInfo);
-        renderCard('sleep', windowInfo);
-        renderCard('food', windowInfo);
+        grid.appendChild(frag);
+
+        var activeDays = 365 - counts.unlogged;
+        document.getElementById('training-count').textContent = String(activeDays);
+        document.getElementById('training-subtitle').textContent =
+          'I logged a workout in ' + Object.keys(activeWeeks).length + ' of 52 full weeks.';
+
+        var volEl = document.getElementById('training-vol-val');
+        volEl.innerHTML = '';
+        volEl.appendChild(document.createTextNode(formatNum(totalVol)));
+        var volSuffix = document.createElement('span');
+        volSuffix.className = 'kpi-suffix';
+        volSuffix.textContent = 'kg';
+        volEl.appendChild(volSuffix);
+        document.getElementById('training-vol-sub').textContent =
+          volSessions > 0 ? (volSessions + ' lifting ' + (volSessions === 1 ? 'session' : 'sessions')) : 'No volume logged';
+
+        document.getElementById('training-steps-val').textContent = formatNum(totalSteps);
+        document.getElementById('training-steps-sub').textContent =
+          stepSessions > 0 ? (stepSessions + ' walking ' + (stepSessions === 1 ? 'session' : 'sessions')) : 'No steps logged';
+
+        var pill = document.getElementById('training-filter-pill');
+        if (filter !== null) {
+          var fLabel = filter.charAt(0).toUpperCase() + filter.slice(1);
+          pill.textContent = 'Filtered: ' + fLabel + ' · ' + (counts[filter] || 0) + ' days';
+          pill.classList.add('visible');
+        } else {
+          pill.classList.remove('visible');
+        }
+
+        // Legend
+        var legend = document.getElementById('legend-training');
+        legend.innerHTML = '';
+        TRAINING_TYPES.forEach(function (t) {
+          var btn = makeLegendButton(t.color, counts[t.key] + ' ' + t.legendSuffix, 'training', t.key);
+          legend.appendChild(btn);
+        });
+        legend.appendChild(makeLegendButton('#D2CCC0', counts.unlogged + ' unlogged', 'training', 'unlogged'));
       }
 
-      function renderCard(cardType, windowInfo) {
-        const { days, totalCols } = windowInfo;
-        const todayISO = getTodayISO();
-        const config = CARD_CONFIG[cardType];
-        const filter = activeFilters[cardType];
+      function renderScoreCard(cardType, win) {
+        renderMonthLabels('months-' + cardType, win.months);
+        var grid = document.getElementById('grid-' + cardType);
+        grid.innerHTML = '';
 
-        const monthEl = document.getElementById(`months-${cardType}`);
-        const gridEl = document.getElementById(`grid-${cardType}`);
-        const legendEl = document.getElementById(`legend-${cardType}`);
-        const countEl = document.getElementById(`${cardType}-count`);
-        const subtitleEl = document.getElementById(`${cardType}-subtitle`);
+        var todayISO = getTodayISO();
+        var filter = activeFilters[cardType];
+        var counts = { '50-60': 0, '60-70': 0, '70-80': 0, '80-90': 0, '90-100': 0, unlogged: 0 };
+        var activeWeeks = {};
+        var sum = 0;
+        var totalScored = 0;
+        var exactCount = 0;
+        var rangeCount = 0;
+        var filterSum = 0;
+        var filterCount = 0;
 
-        // Tally counts & weekly streak
-        const counts = { unlogged: 0 };
-        config.categories.forEach((c) => { counts[c.key] = 0; });
-
-        const activeWeeks = new Set();
-        let scoreSum = 0;
-        let scoreEntries = 0;
-
-        // Build month header map
-        const monthColMap = new Map();
-        for (const item of days) {
-          if (item.date.getDate() === 1 && !monthColMap.has(item.col)) {
-            monthColMap.set(item.col, MONTHS_SHORT[item.date.getMonth()]);
-          }
-        }
-        if (!monthColMap.has(0) && !monthColMap.has(1)) {
-          monthColMap.set(0, MONTHS_SHORT[days[0].date.getMonth()]);
+        var frag = document.createDocumentFragment();
+        for (var p = 0; p < win.startOffset; p++) {
+          var ph = document.createElement('div');
+          ph.className = 'dot-placeholder';
+          ph.setAttribute('aria-hidden', 'true');
+          frag.appendChild(ph);
         }
 
-        // Render month labels
-        monthEl.style.gridTemplateColumns = `repeat(${totalCols}, var(--dot-size))`;
-        monthEl.innerHTML = '';
-        let lastLabelCol = -3;
-        for (let c = 0; c < totalCols; c++) {
-          const span = document.createElement('span');
-          span.className = 'month-label-cell';
-          if (monthColMap.has(c) && c - lastLabelCol >= 3) {
-            span.textContent = monthColMap.get(c);
-            lastLabelCol = c;
-          }
-          monthEl.appendChild(span);
-        }
+        win.days.forEach(function (day) {
+          var entry = state[cardType][day.iso] || null;
+          var key = entry ? entry.range : 'unlogged';
+          counts[key] = (counts[key] || 0) + 1;
 
-        // Render 365 dots
-        gridEl.style.gridTemplateColumns = `repeat(${totalCols}, var(--dot-size))`;
-        const frag = document.createDocumentFragment();
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dot';
 
-        for (const item of days) {
-          let categoryKey = 'unlogged';
-          let dotClass = 'dot-unlogged';
+          if (entry) {
+            var tier = getTier(entry.range);
+            if (tier) btn.style.backgroundColor = tier.color;
+            if (day.offset < 364) activeWeeks[Math.floor(day.offset / 7)] = true;
 
-          if (cardType === 'training') {
-            const val = state.training[item.iso];
-            if (val) {
-              categoryKey = val;
-              dotClass = `dot-${val}`;
-            }
-          } else {
-            const entry = state[cardType][item.iso];
-            if (entry && entry.range) {
-              categoryKey = entry.range;
-              dotClass = `dot-${cardType}-${entry.range}`;
-              const numeric = entry.score !== undefined ? entry.score : getRangeMidpoint(entry.range);
-              if (numeric !== null) {
-                scoreSum += numeric;
-                scoreEntries++;
+            var hasExact = typeof entry.score === 'number' && isFinite(entry.score);
+            var val = hasExact ? entry.score : (tier ? tier.midpoint : null);
+            if (val !== null) {
+              sum += val;
+              totalScored++;
+              if (hasExact) exactCount++;
+              else rangeCount++;
+              if (filter !== null && key === filter) {
+                filterSum += val;
+                filterCount++;
               }
             }
           }
 
-          counts[categoryKey] = (counts[categoryKey] || 0) + 1;
-
-          if (categoryKey !== 'unlogged' && item.dayOffset < 364) {
-            activeWeeks.add(Math.floor(item.dayOffset / 7));
-          }
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `day-dot ${dotClass}`;
-          if (item.iso === todayISO) btn.classList.add('is-today');
-          if (filter !== null && categoryKey !== filter) btn.classList.add('dimmed');
-
-          btn.style.gridColumn = item.col + 1;
-          btn.style.gridRow = item.row + 1;
+          if (day.iso === todayISO) btn.classList.add('is-today');
+          if (filter !== null && key !== filter) btn.classList.add('dimmed');
           btn.dataset.card = cardType;
-          btn.dataset.iso = item.iso;
-          btn.setAttribute('aria-label', `${config.title} ${item.iso}`);
+          btn.dataset.iso = day.iso;
+          btn.setAttribute('aria-label', cardType + ' ' + day.iso);
           frag.appendChild(btn);
-        }
+        });
 
-        gridEl.innerHTML = '';
-        gridEl.appendChild(frag);
+        grid.appendChild(frag);
 
-        // Update hero count & subtitle
-        const totalLogged = 365 - counts.unlogged;
-        countEl.textContent = totalLogged;
+        var loggedDays = 365 - counts.unlogged;
+        document.getElementById(cardType + '-count').textContent = String(loggedDays);
+        var nounPlural = cardType === 'sleep' ? 'nights' : 'days';
+        var nounSingular = cardType === 'sleep' ? 'night' : 'day';
+        var verbNoun = cardType === 'sleep' ? 'sleep' : 'food';
+        document.getElementById(cardType + '-subtitle').textContent =
+          'I logged ' + verbNoun + ' in ' + Object.keys(activeWeeks).length + ' of 52 full weeks.';
 
-        if (cardType === 'training') {
-          const totalLifting = (counts.lifting || 0) + (counts.both || 0);
-          const totalWalking = (counts.walking || 0) + (counts.both || 0);
-          const breakdownHtml = (counts.both || 0) > 0
-            ? `<span class="hero-breakdown">(${totalLifting} lifting · ${totalWalking} walking total)</span>`
-            : '';
-          subtitleEl.innerHTML = `I logged a workout in ${activeWeeks.size} of 52 full weeks.${breakdownHtml}`;
+        var avgEl = document.getElementById(cardType + '-avg-val');
+        var subEl = document.getElementById(cardType + '-avg-sub');
+        var pillEl = document.getElementById(cardType + '-filter-pill');
+
+        avgEl.innerHTML = '';
+        if (totalScored === 0) {
+          avgEl.textContent = '—';
+          avgEl.style.color = '#141A24';
+          subEl.textContent = 'No entries yet';
         } else {
-          if (scoreEntries > 0) {
-            const avg = Math.round(scoreSum / scoreEntries);
-            subtitleEl.textContent = `Average score: ${avg} · Logged in ${activeWeeks.size} of 52 full weeks.`;
+          var avg = sum / totalScored;
+          avgEl.style.color = getColorForScore(avg);
+          avgEl.appendChild(document.createTextNode(avg.toFixed(1)));
+          var sfx = document.createElement('span');
+          sfx.className = 'kpi-suffix';
+          sfx.textContent = '/ 100';
+          avgEl.appendChild(sfx);
+
+          var unitWord = totalScored === 1 ? nounSingular : nounPlural;
+          if (exactCount === 0) {
+            subEl.textContent = 'Across ' + totalScored + ' ' + unitWord + ' · est. from ranges';
           } else {
-            subtitleEl.textContent = `Log days to see your average score · 0 of 52 full weeks.`;
+            subEl.textContent = 'Across ' + totalScored + ' ' + unitWord + ' · ' + exactCount + ' exact, ' + rangeCount + ' range';
           }
         }
 
-        // Render interactive legend
-        legendEl.innerHTML = '';
-        const legendItems = [
-          ...config.categories.map((c) => ({
-            key: c.key,
-            dotClass: c.dotClass,
-            text: `${counts[c.key] || 0} ${c.label}`
-          })),
-          {
-            key: 'unlogged',
-            dotClass: 'dot-unlogged',
-            text: `${counts.unlogged} unlogged`
+        if (filter !== null && filter !== 'unlogged' && filterCount > 0) {
+          var tierObj = getTier(filter);
+          var fAvg = (filterSum / filterCount).toFixed(1);
+          pillEl.textContent = (tierObj ? tierObj.label : filter) + ': ' + fAvg + ' avg · ' + filterCount + ' ' + (filterCount === 1 ? nounSingular : nounPlural);
+          pillEl.classList.add('visible');
+        } else {
+          pillEl.classList.remove('visible');
+        }
+
+        var legend = document.getElementById('legend-' + cardType);
+        legend.innerHTML = '';
+        SCORE_TIERS.forEach(function (t) {
+          legend.appendChild(makeLegendButton(t.color, counts[t.key] + ' ' + t.label, cardType, t.key));
+        });
+        legend.appendChild(makeLegendButton('#D2CCC0', counts.unlogged + ' unlogged', cardType, 'unlogged'));
+      }
+
+      function makeLegendButton(swatchBg, text, cardType, key) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'legend-btn';
+        if (activeFilters[cardType] === key) btn.classList.add('active');
+        else if (activeFilters[cardType] !== null) btn.classList.add('inactive');
+
+        var sw = document.createElement('span');
+        sw.className = 'swatch';
+        sw.style.background = swatchBg;
+        btn.appendChild(sw);
+
+        var lbl = document.createElement('span');
+        lbl.textContent = text;
+        btn.appendChild(lbl);
+
+        btn.addEventListener('click', function () {
+          activeFilters[cardType] = activeFilters[cardType] === key ? null : key;
+          var win = buildWindow();
+          if (cardType === 'training') renderTrainingCard(win);
+          else renderScoreCard(cardType, win);
+        });
+        return btn;
+      }
+
+      /* ======================================================================
+         HOVER TOOLTIP
+         ====================================================================== */
+      function showTooltipForDot(dot) {
+        var card = dot.dataset.card;
+        var iso = dot.dataset.iso;
+        var tip = document.getElementById('tooltip');
+        tip.innerHTML = '';
+
+        var dLine = document.createElement('div');
+        dLine.className = 'tooltip-date';
+        dLine.textContent = formatFullDate(parseLocalISO(iso));
+        tip.appendChild(dLine);
+
+        var row = document.createElement('div');
+        row.className = 'tooltip-row';
+        var sw = document.createElement('span');
+        sw.className = 'swatch';
+        var txt = document.createElement('span');
+
+        if (card === 'training') {
+          var tEntry = state.training[iso];
+          if (!tEntry) {
+            sw.style.background = '#D2CCC0';
+            txt.textContent = 'Unlogged';
+          } else {
+            if (tEntry.type === 'lifting') sw.style.background = '#1F54E7';
+            else if (tEntry.type === 'walking') sw.style.background = '#DC2626';
+            else sw.style.background = 'linear-gradient(90deg, #1F54E7 50%, #DC2626 50%)';
+
+            var parts = [];
+            if (tEntry.type === 'lifting') parts.push('Lifting');
+            else if (tEntry.type === 'walking') parts.push('Walking');
+            else parts.push('Both');
+
+            if (typeof tEntry.volumeKg === 'number') parts.push(formatNum(tEntry.volumeKg) + ' kg');
+            if (typeof tEntry.steps === 'number') parts.push(formatNum(tEntry.steps) + ' steps');
+            txt.textContent = parts.join(' · ');
           }
-        ];
-
-        for (const li of legendItems) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'legend-item';
-          if (filter === li.key) btn.classList.add('active');
-          else if (filter !== null) btn.classList.add('inactive');
-
-          btn.innerHTML = `<span class="swatch ${li.dotClass}"></span><span>${li.text}</span>`;
-          btn.addEventListener('click', () => {
-            activeFilters[cardType] = activeFilters[cardType] === li.key ? null : li.key;
-            renderCard(cardType, getWindowDays());
-          });
-          legendEl.appendChild(btn);
+        } else {
+          var sEntry = state[card][iso];
+          if (!sEntry) {
+            sw.style.background = '#D2CCC0';
+            txt.textContent = 'Unlogged';
+          } else {
+            var tier = getTier(sEntry.range);
+            sw.style.background = tier ? tier.color : '#D2CCC0';
+            var rLabel = tier ? tier.label : sEntry.range;
+            if (typeof sEntry.score === 'number') {
+              txt.textContent = rLabel + ' · Score: ' + sEntry.score;
+            } else {
+              txt.textContent = rLabel + ' (range)';
+            }
+          }
         }
-      }
 
-      /* =========================================================
-         TOOLTIP INTERACTIONS
-         ========================================================= */
-      function getDotTooltipText(cardType, iso) {
-        const dateStr = formatFullDate(parseISODate(iso));
-        if (cardType === 'training') {
-          const val = state.training[iso];
-          const map = { lifting: 'Lifting', walking: 'Walking', both: 'Both (Lifting + Walking)' };
-          return `${dateStr} · Training: ${map[val] || 'Unlogged'}`;
-        }
-        const entry = state[cardType][iso];
-        const title = cardType === 'sleep' ? 'Sleep' : 'Food';
-        if (!entry || !entry.range) return `${dateStr} · ${title}: Unlogged`;
-        const rangeLbl = getRangeLabel(entry.range);
-        const exact = entry.score !== undefined ? ` (Score: ${entry.score})` : '';
-        return `${dateStr} · ${title}: ${rangeLbl}${exact}`;
-      }
+        row.appendChild(sw);
+        row.appendChild(txt);
+        tip.appendChild(row);
+        tip.classList.add('visible');
 
-      document.addEventListener('mouseover', (e) => {
-        const dot = e.target.closest('.day-dot');
-        if (!dot) return;
-        els.tooltip.textContent = getDotTooltipText(dot.dataset.card, dot.dataset.iso);
-        els.tooltip.classList.add('visible');
-
-        const rect = dot.getBoundingClientRect();
-        const tipRect = els.tooltip.getBoundingClientRect();
-        let left = rect.left + rect.width / 2 - tipRect.width / 2;
+        var rect = dot.getBoundingClientRect();
+        var tipRect = tip.getBoundingClientRect();
+        var left = rect.left + rect.width / 2 - tipRect.width / 2;
         left = Math.max(8, Math.min(window.innerWidth - tipRect.width - 8, left));
-        let top = rect.top - tipRect.height - 9;
-        if (top < 8) top = rect.bottom + 9;
+        var top = rect.top - tipRect.height - 8;
+        if (top < 8) top = rect.bottom + 8;
+        tip.style.left = left + 'px';
+        tip.style.top = top + 'px';
+      }
 
-        els.tooltip.style.left = `${left}px`;
-        els.tooltip.style.top = `${top}px`;
-      });
+      function hideTooltip() {
+        document.getElementById('tooltip').classList.remove('visible');
+      }
 
-      document.addEventListener('mouseout', (e) => {
-        if (!e.target.closest('.day-dot')) return;
-        els.tooltip.classList.remove('visible');
-      });
+      /* ======================================================================
+         FLOATING POPOVER
+         ====================================================================== */
+      function positionPopover(anchorEl) {
+        var pop = document.getElementById('popover');
+        var rect = anchorEl.getBoundingClientRect();
+        var popRect = pop.getBoundingClientRect();
+        var left = rect.left + rect.width / 2 - popRect.width / 2;
+        left = Math.max(10, Math.min(window.innerWidth - popRect.width - 10, left));
+        var top = rect.bottom + 10;
+        if (top + popRect.height > window.innerHeight - 10) {
+          top = rect.top - popRect.height - 10;
+        }
+        top = Math.max(10, Math.min(window.innerHeight - popRect.height - 10, top));
+        pop.style.left = left + 'px';
+        pop.style.top = top + 'px';
+      }
 
-      /* =========================================================
-         FLOATING POPOVER ON DOT CLICK
-         ========================================================= */
-      function closePopover() {
-        els.popover.classList.remove('open');
+      function closePopover(shouldAutoSave) {
+        if (shouldAutoSave && activePopover && typeof activePopover.saveFn === 'function') {
+          activePopover.saveFn(false);
+        }
+        document.getElementById('popover').classList.remove('open');
         activePopover = null;
       }
 
-      function openPopover(cardType, iso, anchorEl) {
-        activePopover = { cardType, iso, anchorEl };
-        els.popoverDate.textContent = formatFullDate(parseISODate(iso));
-        els.popoverBody.innerHTML = '';
+      function openPopover(card, iso, anchorEl) {
+        hideTooltip();
+        var pop = document.getElementById('popover');
+        var body = document.getElementById('popover-body');
+        document.getElementById('popover-date').textContent = formatFullDate(parseLocalISO(iso));
+        body.innerHTML = '';
 
-        const optionsWrap = document.createElement('div');
-        optionsWrap.className = 'popover-options';
+        activePopover = { card: card, iso: iso, anchorEl: anchorEl, saveFn: null };
 
-        if (cardType === 'training') {
-          const current = state.training[iso] || null;
-          CARD_CONFIG.training.categories.forEach((cat) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'popover-opt-btn' + (current === cat.key ? ' selected' : '');
-            btn.innerHTML = `<span class="swatch ${cat.dotClass}"></span><span>${cat.popoverLabel}</span>`;
-            btn.addEventListener('click', () => {
-              state.training[iso] = cat.key;
-              saveLocal();
-              renderCard('training', getWindowDays());
-              closePopover();
-            });
-            optionsWrap.appendChild(btn);
-          });
-          els.popoverBody.appendChild(optionsWrap);
-        } else {
-          const currentEntry = state[cardType][iso] || null;
-          const currentRange = currentEntry ? currentEntry.range : null;
+        var opts = document.createElement('div');
+        opts.className = 'popover-options';
+        body.appendChild(opts);
 
-          CARD_CONFIG[cardType].categories.forEach((cat) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'popover-opt-btn' + (currentRange === cat.key ? ' selected' : '');
-            btn.innerHTML = `<span class="swatch ${cat.dotClass}"></span><span>${cat.popoverLabel}</span>`;
-            btn.addEventListener('click', () => {
-              state[cardType][iso] = { range: cat.key };
-              saveLocal();
-              renderCard(cardType, getWindowDays());
-              closePopover();
-            });
-            optionsWrap.appendChild(btn);
-          });
-          els.popoverBody.appendChild(optionsWrap);
+        if (card === 'training') {
+          var existing = state.training[iso] || null;
+          var selType = existing ? existing.type : null;
+          var volVal = existing && typeof existing.volumeKg === 'number' ? String(existing.volumeKg) : '';
+          var stepsVal = existing && typeof existing.steps === 'number' ? String(existing.steps) : '';
 
-          // Optional exact numeric score input (50–100)
-          const scoreRow = document.createElement('div');
-          scoreRow.className = 'popover-score-row';
+          var inputsBox = document.createElement('div');
+          inputsBox.className = 'popover-inputs';
 
-          const input = document.createElement('input');
-          input.type = 'number';
-          input.min = '50';
-          input.max = '100';
-          input.placeholder = 'Exact 50–100';
-          input.className = 'popover-score-input';
-          if (currentEntry && currentEntry.score !== undefined) {
-            input.value = currentEntry.score;
-          }
-
-          const saveBtn = document.createElement('button');
-          saveBtn.type = 'button';
-          saveBtn.className = 'btn btn-primary';
-          saveBtn.textContent = 'Save';
-
-          const commitScore = () => {
-            const val = Number(input.value);
-            const range = scoreToRange(val);
-            if (!range) {
-              showToast('Enter a score between 50 and 100');
-              return;
+          var saveTraining = function (closeAfter) {
+            if (!selType) {
+              delete state.training[iso];
+            } else {
+              var vol = parseOptionalNum(volVal, false);
+              var steps = parseOptionalNum(stepsVal, true);
+              state.training[iso] = {
+                type: selType,
+                volumeKg: (selType === 'lifting' || selType === 'both') ? vol : null,
+                steps: (selType === 'walking' || selType === 'both') ? steps : null
+              };
             }
-            state[cardType][iso] = { range, score: Math.round(val) };
-            saveLocal();
-            renderCard(cardType, getWindowDays());
-            closePopover();
+            saveToStorage(true);
+            renderTrainingCard(buildWindow());
+            if (closeAfter) closePopover(false);
           };
 
-          saveBtn.addEventListener('click', commitScore);
-          input.addEventListener('keydown', (ev) => {
-            if (ev.key === 'Enter') {
-              ev.preventDefault();
-              commitScore();
+          activePopover.saveFn = saveTraining;
+
+          var renderMetricInputs = function () {
+            inputsBox.innerHTML = '';
+            if (!selType) {
+              inputsBox.style.display = 'none';
+              positionPopover(anchorEl);
+              return;
             }
+            inputsBox.style.display = 'flex';
+
+            if (selType === 'lifting' || selType === 'both') {
+              var f1 = document.createElement('div');
+              f1.className = 'field-stack';
+              var l1 = document.createElement('label');
+              l1.className = 'field-label';
+              l1.textContent = 'Lifting Volume (kg)';
+              var i1 = document.createElement('input');
+              i1.type = 'number';
+              i1.min = '0';
+              i1.step = 'any';
+              i1.placeholder = 'e.g. 4250';
+              i1.className = 'field-input';
+              i1.value = volVal;
+              i1.addEventListener('input', function () { volVal = i1.value; });
+              i1.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Enter') { ev.preventDefault(); saveTraining(true); }
+              });
+              f1.appendChild(l1);
+              f1.appendChild(i1);
+              inputsBox.appendChild(f1);
+            }
+
+            if (selType === 'walking' || selType === 'both') {
+              var f2 = document.createElement('div');
+              f2.className = 'field-stack';
+              var l2 = document.createElement('label');
+              l2.className = 'field-label';
+              l2.textContent = 'Step Count';
+              var i2 = document.createElement('input');
+              i2.type = 'number';
+              i2.min = '0';
+              i2.step = '1';
+              i2.placeholder = 'e.g. 10500';
+              i2.className = 'field-input';
+              i2.value = stepsVal;
+              i2.addEventListener('input', function () { stepsVal = i2.value; });
+              i2.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Enter') { ev.preventDefault(); saveTraining(true); }
+              });
+              f2.appendChild(l2);
+              f2.appendChild(i2);
+              inputsBox.appendChild(f2);
+            }
+
+            var saveBtn = document.createElement('button');
+            saveBtn.type = 'button';
+            saveBtn.className = 'btn btn-primary';
+            saveBtn.style.width = '100%';
+            saveBtn.textContent = 'Save';
+            saveBtn.addEventListener('click', function () { saveTraining(true); });
+            inputsBox.appendChild(saveBtn);
+            positionPopover(anchorEl);
+          };
+
+          TRAINING_TYPES.forEach(function (t) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'popover-opt' + (selType === t.key ? ' selected' : '');
+            btn.dataset.key = t.key;
+            var sw = document.createElement('span');
+            sw.className = 'swatch';
+            sw.style.background = t.color;
+            btn.appendChild(sw);
+            var span = document.createElement('span');
+            span.textContent = t.label;
+            btn.appendChild(span);
+            btn.addEventListener('click', function () {
+              selType = t.key;
+              opts.querySelectorAll('.popover-opt').forEach(function (el) {
+                el.classList.toggle('selected', el.dataset.key === selType);
+              });
+              saveTraining(false);
+              renderMetricInputs();
+            });
+            opts.appendChild(btn);
           });
 
-          scoreRow.appendChild(input);
-          scoreRow.appendChild(saveBtn);
-          els.popoverBody.appendChild(scoreRow);
-        }
+          body.appendChild(inputsBox);
 
-        // Clear button
-        const clearBtn = document.createElement('button');
-        clearBtn.type = 'button';
-        clearBtn.className = 'popover-clear-btn';
-        clearBtn.textContent = 'Clear';
-        clearBtn.addEventListener('click', () => {
-          if (cardType === 'training') delete state.training[iso];
-          else delete state[cardType][iso];
-          saveLocal();
-          renderCard(cardType, getWindowDays());
-          closePopover();
-        });
-        els.popoverBody.appendChild(clearBtn);
+          var clearBtn = document.createElement('button');
+          clearBtn.type = 'button';
+          clearBtn.className = 'popover-clear';
+          clearBtn.textContent = 'Clear';
+          clearBtn.addEventListener('click', function () {
+            delete state.training[iso];
+            saveToStorage(true);
+            renderTrainingCard(buildWindow());
+            closePopover(false);
+          });
+          body.appendChild(clearBtn);
 
-        // Position popover & clamp inside viewport
-        els.popover.classList.add('open');
-        const rect = anchorEl.getBoundingClientRect();
-        const popRect = els.popover.getBoundingClientRect();
-
-        let left = rect.left + rect.width / 2 - popRect.width / 2;
-        left = Math.max(12, Math.min(window.innerWidth - popRect.width - 12, left));
-
-        let top = rect.bottom + 10;
-        if (top + popRect.height > window.innerHeight - 12) {
-          top = rect.top - popRect.height - 10;
-        }
-        top = Math.max(12, top);
-
-        els.popover.style.left = `${left}px`;
-        els.popover.style.top = `${top}px`;
-      }
-
-      document.addEventListener('click', (e) => {
-        const dot = e.target.closest('.day-dot');
-        if (dot) {
-          e.stopPropagation();
-          els.tooltip.classList.remove('visible');
-          openPopover(dot.dataset.card, dot.dataset.iso, dot);
+          pop.classList.add('open');
+          renderMetricInputs();
           return;
         }
-        if (activePopover && !els.popover.contains(e.target)) {
-          closePopover();
-        }
-      });
 
-      els.popoverClose.addEventListener('click', closePopover);
+        // Sleep or Food Popover
+        var cur = state[card][iso] || null;
+        var selRange = cur ? cur.range : null;
+        var exactVal = cur && typeof cur.score === 'number' ? String(cur.score) : '';
 
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          closePopover();
-          els.modalToday.classList.remove('open');
-          els.modalClear.classList.remove('open');
-        }
-      });
+        var saveScore = function (closeAfter) {
+          var trimmed = exactVal.trim();
+          if (trimmed !== '') {
+            var num = Number(trimmed);
+            var r = scoreToRange(num);
+            if (!r) {
+              if (closeAfter) showToast('Enter a score between 50 and 100');
+              return;
+            }
+            state[card][iso] = { range: r, score: Math.round(num) };
+          } else if (selRange) {
+            state[card][iso] = { range: selRange, score: null };
+          } else {
+            delete state[card][iso];
+          }
+          saveToStorage(true);
+          renderScoreCard(card, buildWindow());
+          if (closeAfter) closePopover(false);
+        };
 
-      /* =========================================================
+        activePopover.saveFn = saveScore;
+
+        SCORE_TIERS.forEach(function (t) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'popover-opt' + (selRange === t.key ? ' selected' : '');
+          btn.dataset.key = t.key;
+          var sw = document.createElement('span');
+          sw.className = 'swatch';
+          sw.style.background = t.color;
+          btn.appendChild(sw);
+          var span = document.createElement('span');
+          span.textContent = t.label;
+          btn.appendChild(span);
+          btn.addEventListener('click', function () {
+            selRange = t.key;
+            exactVal = '';
+            exactInput.value = '';
+            opts.querySelectorAll('.popover-opt').forEach(function (el) {
+              el.classList.toggle('selected', el.dataset.key === selRange);
+            });
+          });
+          opts.appendChild(btn);
+        });
+
+        var scoreWrap = document.createElement('div');
+        scoreWrap.className = 'popover-inputs';
+        var fs = document.createElement('div');
+        fs.className = 'field-stack';
+        var fl = document.createElement('label');
+        fl.className = 'field-label';
+        fl.textContent = 'Exact Score (50–100)';
+        var exactInput = document.createElement('input');
+        exactInput.type = 'number';
+        exactInput.min = '50';
+        exactInput.max = '100';
+        exactInput.step = '1';
+        exactInput.placeholder = 'Optional';
+        exactInput.className = 'field-input';
+        exactInput.value = exactVal;
+        exactInput.addEventListener('input', function () {
+          exactVal = exactInput.value;
+          var matched = scoreToRange(exactVal);
+          if (matched) {
+            selRange = matched;
+            opts.querySelectorAll('.popover-opt').forEach(function (el) {
+              el.classList.toggle('selected', el.dataset.key === selRange);
+            });
+          }
+        });
+        exactInput.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') { ev.preventDefault(); saveScore(true); }
+        });
+
+        fs.appendChild(fl);
+        fs.appendChild(exactInput);
+        scoreWrap.appendChild(fs);
+
+        var sBtn = document.createElement('button');
+        sBtn.type = 'button';
+        sBtn.className = 'btn btn-primary';
+        sBtn.style.width = '100%';
+        sBtn.textContent = 'Save';
+        sBtn.addEventListener('click', function () { saveScore(true); });
+        scoreWrap.appendChild(sBtn);
+        body.appendChild(scoreWrap);
+
+        var cBtn = document.createElement('button');
+        cBtn.type = 'button';
+        cBtn.className = 'popover-clear';
+        cBtn.textContent = 'Clear';
+        cBtn.addEventListener('click', function () {
+          delete state[card][iso];
+          saveToStorage(true);
+          renderScoreCard(card, buildWindow());
+          closePopover(false);
+        });
+        body.appendChild(cBtn);
+
+        pop.classList.add('open');
+        positionPopover(anchorEl);
+      }
+
+      /* ======================================================================
          LOG TODAY MODAL
-         ========================================================= */
-      let todayDraft = { training: null, sleepRange: null, foodRange: null };
+         ====================================================================== */
+      var todayDraft = { training: null, sleepRange: null, foodRange: null };
 
-      function renderTodayModalPills() {
-        els.todayTrainingPills.innerHTML = '';
-        CARD_CONFIG.training.categories.forEach((cat) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'pill-btn' + (todayDraft.training === cat.key ? ' selected' : '');
-          btn.innerHTML = `<span class="swatch ${cat.dotClass}"></span><span>${cat.short}</span>`;
-          btn.addEventListener('click', () => {
-            todayDraft.training = todayDraft.training === cat.key ? null : cat.key;
-            renderTodayModalPills();
-          });
-          els.todayTrainingPills.appendChild(btn);
-        });
-
-        els.todaySleepPills.innerHTML = '';
-        CARD_CONFIG.sleep.categories.forEach((cat) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'pill-btn' + (todayDraft.sleepRange === cat.key ? ' selected' : '');
-          btn.innerHTML = `<span class="swatch ${cat.dotClass}"></span><span>${cat.short}</span>`;
-          btn.addEventListener('click', () => {
-            todayDraft.sleepRange = todayDraft.sleepRange === cat.key ? null : cat.key;
-            els.todaySleepExact.value = '';
-            renderTodayModalPills();
-          });
-          els.todaySleepPills.appendChild(btn);
-        });
-
-        els.todayFoodPills.innerHTML = '';
-        CARD_CONFIG.food.categories.forEach((cat) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'pill-btn' + (todayDraft.foodRange === cat.key ? ' selected' : '');
-          btn.innerHTML = `<span class="swatch ${cat.dotClass}"></span><span>${cat.short}</span>`;
-          btn.addEventListener('click', () => {
-            todayDraft.foodRange = todayDraft.foodRange === cat.key ? null : cat.key;
-            els.todayFoodExact.value = '';
-            renderTodayModalPills();
-          });
-          els.todayFoodPills.appendChild(btn);
-        });
+      function syncTodayTrainingFields() {
+        var t = todayDraft.training;
+        var showVol = t === 'lifting' || t === 'both';
+        var showSteps = t === 'walking' || t === 'both';
+        document.getElementById('today-training-metrics').style.display = (showVol || showSteps) ? 'grid' : 'none';
+        document.getElementById('today-vol-wrap').style.display = showVol ? 'flex' : 'none';
+        document.getElementById('today-steps-wrap').style.display = showSteps ? 'flex' : 'none';
       }
 
-      els.btnLogToday.addEventListener('click', () => {
-        closePopover();
-        const todayISO = getTodayISO();
-        els.modalTodayDate.textContent = formatFullDate(parseISODate(todayISO));
+      function renderTodayPills() {
+        var tWrap = document.getElementById('today-training-pills');
+        tWrap.innerHTML = '';
+        TRAINING_TYPES.forEach(function (t) {
+          var b = makePillBtn(t.color, t.label, todayDraft.training === t.key, function () {
+            todayDraft.training = todayDraft.training === t.key ? null : t.key;
+            renderTodayPills();
+            syncTodayTrainingFields();
+          });
+          tWrap.appendChild(b);
+        });
+        tWrap.appendChild(makePillBtn('#D2CCC0', 'Clear', todayDraft.training === null, function () {
+          todayDraft.training = null;
+          document.getElementById('today-vol-input').value = '';
+          document.getElementById('today-steps-input').value = '';
+          renderTodayPills();
+          syncTodayTrainingFields();
+        }));
 
-        todayDraft.training = state.training[todayISO] || null;
-        todayDraft.sleepRange = state.sleep[todayISO] ? state.sleep[todayISO].range : null;
-        todayDraft.foodRange = state.food[todayISO] ? state.food[todayISO].range : null;
+        var sWrap = document.getElementById('today-sleep-pills');
+        sWrap.innerHTML = '';
+        SCORE_TIERS.forEach(function (t) {
+          sWrap.appendChild(makePillBtn(t.color, t.label, todayDraft.sleepRange === t.key, function () {
+            todayDraft.sleepRange = t.key;
+            document.getElementById('today-sleep-exact').value = '';
+            renderTodayPills();
+          }));
+        });
+        sWrap.appendChild(makePillBtn('#D2CCC0', 'Clear', todayDraft.sleepRange === null, function () {
+          todayDraft.sleepRange = null;
+          document.getElementById('today-sleep-exact').value = '';
+          renderTodayPills();
+        }));
 
-        els.todaySleepExact.value = state.sleep[todayISO] && state.sleep[todayISO].score !== undefined
-          ? state.sleep[todayISO].score : '';
-        els.todayFoodExact.value = state.food[todayISO] && state.food[todayISO].score !== undefined
-          ? state.food[todayISO].score : '';
+        var fWrap = document.getElementById('today-food-pills');
+        fWrap.innerHTML = '';
+        SCORE_TIERS.forEach(function (t) {
+          fWrap.appendChild(makePillBtn(t.color, t.label, todayDraft.foodRange === t.key, function () {
+            todayDraft.foodRange = t.key;
+            document.getElementById('today-food-exact').value = '';
+            renderTodayPills();
+          }));
+        });
+        fWrap.appendChild(makePillBtn('#D2CCC0', 'Clear', todayDraft.foodRange === null, function () {
+          todayDraft.foodRange = null;
+          document.getElementById('today-food-exact').value = '';
+          renderTodayPills();
+        }));
+      }
 
-        renderTodayModalPills();
-        els.modalToday.classList.add('open');
-      });
+      function makePillBtn(swatchColor, text, isSelected, onClick) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pill-btn' + (isSelected ? ' selected' : '');
+        var sw = document.createElement('span');
+        sw.className = 'swatch';
+        sw.style.background = swatchColor;
+        btn.appendChild(sw);
+        var sp = document.createElement('span');
+        sp.textContent = text;
+        btn.appendChild(sp);
+        btn.addEventListener('click', onClick);
+        return btn;
+      }
 
-      els.todaySleepExact.addEventListener('input', () => {
-        const r = scoreToRange(els.todaySleepExact.value);
-        if (r) {
-          todayDraft.sleepRange = r;
-          renderTodayModalPills();
-        }
-      });
+      function loadDateIntoTodayModal(iso) {
+        document.getElementById('today-date-input').value = iso;
+        var t = state.training[iso] || null;
+        todayDraft.training = t ? t.type : null;
+        document.getElementById('today-vol-input').value = (t && typeof t.volumeKg === 'number') ? String(t.volumeKg) : '';
+        document.getElementById('today-steps-input').value = (t && typeof t.steps === 'number') ? String(t.steps) : '';
 
-      els.todayFoodExact.addEventListener('input', () => {
-        const r = scoreToRange(els.todayFoodExact.value);
-        if (r) {
-          todayDraft.foodRange = r;
-          renderTodayModalPills();
-        }
-      });
+        var s = state.sleep[iso] || null;
+        todayDraft.sleepRange = s ? s.range : null;
+        document.getElementById('today-sleep-exact').value = (s && typeof s.score === 'number') ? String(s.score) : '';
 
-      els.todayCancel.addEventListener('click', () => {
-        els.modalToday.classList.remove('open');
-      });
+        var f = state.food[iso] || null;
+        todayDraft.foodRange = f ? f.range : null;
+        document.getElementById('today-food-exact').value = (f && typeof f.score === 'number') ? String(f.score) : '';
 
-      els.todaySave.addEventListener('click', () => {
-        const todayISO = getTodayISO();
+        renderTodayPills();
+        syncTodayTrainingFields();
+      }
 
-        if (todayDraft.training) state.training[todayISO] = todayDraft.training;
-        else delete state.training[todayISO];
+      function getDefaultModalDate() {
+        var today = getTodayISO();
+        var endISO = formatLocalISO(addDaysLocal(parseLocalISO(state.startDate), 364));
+        if (today >= state.startDate && today <= endISO) return today;
+        return state.startDate;
+      }
 
-        const sleepExact = els.todaySleepExact.value.trim();
-        if (sleepExact !== '') {
-          const r = scoreToRange(sleepExact);
-          if (!r) { showToast('Sleep score must be 50–100'); return; }
-          state.sleep[todayISO] = { range: r, score: Math.round(Number(sleepExact)) };
-        } else if (todayDraft.sleepRange) {
-          state.sleep[todayISO] = { range: todayDraft.sleepRange };
-        } else {
-          delete state.sleep[todayISO];
-        }
+      /* ======================================================================
+         WIRE ALL EVENTS
+         ====================================================================== */
+      function bindEvents() {
+        // Delegated tooltip hover
+        document.addEventListener('mouseover', function (e) {
+          var dot = e.target.closest ? e.target.closest('.dot') : null;
+          if (dot) showTooltipForDot(dot);
+        });
+        document.addEventListener('mouseout', function (e) {
+          var dot = e.target.closest ? e.target.closest('.dot') : null;
+          if (dot) hideTooltip();
+        });
 
-        const foodExact = els.todayFoodExact.value.trim();
-        if (foodExact !== '') {
-          const r = scoreToRange(foodExact);
-          if (!r) { showToast('Food score must be 50–100'); return; }
-          state.food[todayISO] = { range: r, score: Math.round(Number(foodExact)) };
-        } else if (todayDraft.foodRange) {
-          state.food[todayISO] = { range: todayDraft.foodRange };
-        } else {
-          delete state.food[todayISO];
-        }
+        // Delegated dot click + outside click auto-save
+        document.addEventListener('click', function (e) {
+          var dot = e.target.closest ? e.target.closest('.dot') : null;
+          if (dot) {
+            e.stopPropagation();
+            if (activePopover) closePopover(true);
+            openPopover(dot.dataset.card, dot.dataset.iso, dot);
+            return;
+          }
+          var pop = document.getElementById('popover');
+          if (activePopover && !pop.contains(e.target)) {
+            closePopover(true);
+          }
+        });
 
-        saveLocal();
-        renderAll();
-        els.modalToday.classList.remove('open');
-        showToast('Saved today’s log');
-      });
+        document.getElementById('popover-close').addEventListener('click', function () {
+          closePopover(true);
+        });
 
-      /* =========================================================
-         START DATE, IMPORT, EXPORT, CLEAR DATA
-         ========================================================= */
-      els.startDateInput.addEventListener('change', () => {
-        const val = els.startDateInput.value;
-        if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
-          state.startDate = val;
-          saveLocal();
-          renderAll();
-          showToast(`Start date set to ${val}`);
-        }
-      });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closePopover(false);
+            document.getElementById('modal-today').classList.remove('open');
+            document.getElementById('modal-clear').classList.remove('open');
+          }
+        });
 
-      els.btnExportJson.addEventListener('click', () => {
-        const payload = {
-          startDate: state.startDate,
-          training: state.training,
-          sleep: state.sleep,
-          food: state.food,
-          updatedAt: state.updatedAt || new Date().toISOString()
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'workouts.json';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('Exported workouts.json');
-      });
-
-      els.btnImportJson.addEventListener('click', () => {
-        els.fileImportInput.value = '';
-        els.fileImportInput.click();
-      });
-
-      els.fileImportInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(reader.result);
-            hydrateFromPayload(parsed);
-            saveLocal();
+        // Start date change
+        document.getElementById('start-date-input').addEventListener('change', function (e) {
+          var val = e.target.value;
+          if (isValidISO(val)) {
+            state.startDate = val;
+            saveToStorage(true);
             renderAll();
-            showToast('Imported workouts.json');
-          } catch (err) {
-            showToast('Invalid JSON file');
+            showToast('Start date updated to ' + val);
           }
-        };
-        reader.readAsText(file);
-      });
+        });
 
-      els.btnClearData.addEventListener('click', () => {
-        closePopover();
-        els.modalClear.classList.add('open');
-      });
+        // Log Today modal
+        document.getElementById('btn-log-today').addEventListener('click', function () {
+          closePopover(true);
+          loadDateIntoTodayModal(getDefaultModalDate());
+          document.getElementById('modal-today').classList.add('open');
+        });
 
-      els.clearCancel.addEventListener('click', () => {
-        els.modalClear.classList.remove('open');
-      });
+        document.getElementById('today-date-input').addEventListener('change', function (e) {
+          if (isValidISO(e.target.value)) {
+            loadDateIntoTodayModal(e.target.value);
+          }
+        });
 
-      els.modalClear.querySelectorAll('[data-clear-target]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.clearTarget;
-          if (target === 'training' || target === 'all') {
-            state.training = {};
-            activeFilters.training = null;
+        document.getElementById('today-sleep-exact').addEventListener('input', function (e) {
+          var r = scoreToRange(e.target.value);
+          if (r) { todayDraft.sleepRange = r; renderTodayPills(); }
+        });
+
+        document.getElementById('today-food-exact').addEventListener('input', function (e) {
+          var r = scoreToRange(e.target.value);
+          if (r) { todayDraft.foodRange = r; renderTodayPills(); }
+        });
+
+        document.getElementById('today-cancel').addEventListener('click', function () {
+          document.getElementById('modal-today').classList.remove('open');
+        });
+
+        document.getElementById('today-save').addEventListener('click', function () {
+          var targetISO = document.getElementById('today-date-input').value;
+          if (!isValidISO(targetISO)) {
+            showToast('Please select a valid date');
+            return;
           }
-          if (target === 'sleep' || target === 'all') {
-            state.sleep = {};
-            activeFilters.sleep = null;
+
+          if (todayDraft.training) {
+            var v = parseOptionalNum(document.getElementById('today-vol-input').value, false);
+            var st = parseOptionalNum(document.getElementById('today-steps-input').value, true);
+            state.training[targetISO] = {
+              type: todayDraft.training,
+              volumeKg: (todayDraft.training === 'lifting' || todayDraft.training === 'both') ? v : null,
+              steps: (todayDraft.training === 'walking' || todayDraft.training === 'both') ? st : null
+            };
+          } else {
+            delete state.training[targetISO];
           }
-          if (target === 'food' || target === 'all') {
-            state.food = {};
-            activeFilters.food = null;
+
+          var sRaw = document.getElementById('today-sleep-exact').value.trim();
+          if (sRaw !== '') {
+            var sr = scoreToRange(sRaw);
+            if (!sr) { showToast('Sleep score must be 50–100'); return; }
+            state.sleep[targetISO] = { range: sr, score: Math.round(Number(sRaw)) };
+          } else if (todayDraft.sleepRange) {
+            state.sleep[targetISO] = { range: todayDraft.sleepRange, score: null };
+          } else {
+            delete state.sleep[targetISO];
           }
-          saveLocal();
+
+          var fRaw = document.getElementById('today-food-exact').value.trim();
+          if (fRaw !== '') {
+            var fr = scoreToRange(fRaw);
+            if (!fr) { showToast('Food score must be 50–100'); return; }
+            state.food[targetISO] = { range: fr, score: Math.round(Number(fRaw)) };
+          } else if (todayDraft.foodRange) {
+            state.food[targetISO] = { range: todayDraft.foodRange, score: null };
+          } else {
+            delete state.food[targetISO];
+          }
+
+          saveToStorage(true);
           renderAll();
-          els.modalClear.classList.remove('open');
-          showToast(target === 'all' ? 'Cleared all logs' : `Cleared ${target} log`);
+          document.getElementById('modal-today').classList.remove('open');
+          showToast('Saved entry for ' + targetISO);
         });
-      });
 
-      [els.modalToday, els.modalClear].forEach((modal) => {
-        modal.addEventListener('click', (e) => {
-          if (e.target === modal) modal.classList.remove('open');
+        // Export JSON
+        document.getElementById('btn-export-json').addEventListener('click', function () {
+          try {
+            var payload = {
+              version: 3,
+              startDate: state.startDate,
+              updatedAt: Date.now(),
+              training: state.training,
+              sleep: state.sleep,
+              food: state.food
+            };
+            var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'workouts.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Exported workouts.json');
+          } catch (err) {
+            showToast('Export failed');
+          }
         });
-      });
 
-      /* =========================================================
-         INITIALIZE
-         ========================================================= */
-      async function init() {
-        loadLocal();
-        renderAll();
-        await tryFetchGitHubJson();
+        // Import JSON
+        document.getElementById('btn-import-json').addEventListener('click', function () {
+          var inp = document.getElementById('file-import-input');
+          inp.value = '';
+          inp.click();
+        });
+
+        document.getElementById('file-import-input').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var parsed = JSON.parse(String(reader.result));
+              state = normalizeState(parsed);
+              saveToStorage(true);
+              renderAll();
+              showToast('Imported workouts.json');
+            } catch (err) {
+              showToast('Invalid JSON file');
+            }
+          };
+          reader.onerror = function () {
+            showToast('Could not read file');
+          };
+          reader.readAsText(file);
+        });
+
+        // Clear Data modal
+        document.getElementById('btn-clear-data').addEventListener('click', function () {
+          closePopover(true);
+          document.getElementById('modal-clear').classList.add('open');
+        });
+
+        document.getElementById('clear-cancel').addEventListener('click', function () {
+          document.getElementById('modal-clear').classList.remove('open');
+        });
+
+        document.querySelectorAll('[data-clear]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var target = btn.dataset.clear;
+            if (target === 'training' || target === 'all') {
+              state.training = {};
+              activeFilters.training = null;
+            }
+            if (target === 'sleep' || target === 'all') {
+              state.sleep = {};
+              activeFilters.sleep = null;
+            }
+            if (target === 'food' || target === 'all') {
+              state.food = {};
+              activeFilters.food = null;
+            }
+            saveToStorage(true);
+            renderAll();
+            document.getElementById('modal-clear').classList.remove('open');
+            showToast(target === 'all' ? 'Cleared all logs' : 'Cleared ' + target + ' log');
+          });
+        });
+
+        ['modal-today', 'modal-clear'].forEach(function (id) {
+          document.getElementById(id).addEventListener('click', function (e) {
+            if (e.target.id === id) {
+              e.target.classList.remove('open');
+            }
+          });
+        });
       }
 
-      init();
+      /* ======================================================================
+         INIT
+         ====================================================================== */
+      function init() {
+        loadFromStorage();
+        bindEvents();
+        renderAll();
+        tryRemoteSync();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
     })();
   </script>
 </body>
